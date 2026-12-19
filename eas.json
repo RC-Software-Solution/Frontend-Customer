@@ -6,12 +6,14 @@
   "build": {
     "preview": {
       "node": "24.22.1",
+      "channel": "preview",
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "env": { "EXPO_PUBLIC_API_URL": "https://api-staging.rcdelivery.com/api" }
     },
     "production": {
       "node": "24.22.1",
+      "channel": "production",
       "autoIncrement": true,
       "env": { "EXPO_PUBLIC_API_URL": "https://api.rcdelivery.com/api" }
     }

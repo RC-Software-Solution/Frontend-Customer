@@ -11,6 +11,7 @@ import { TokenUtils } from '@/services/utils/token.utils';
 import { API_CONFIG } from '@/services/config/api.config';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AppButton } from '@/components/ui/AppButton';
+import { useOtaUpdates } from '@/services/updates/ota';
 import { useFonts, Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
 
 // Keep the splash screen up until the saved session has been checked
@@ -86,14 +87,17 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   );
 }
 
-const RootLayout = () => (
-  <SafeAreaProvider>
-    <Provider store={store}>
-      <AuthProvider>
-        <RootNavigator />
-      </AuthProvider>
-    </Provider>
-  </SafeAreaProvider>
-);
+const RootLayout = () => {
+  useOtaUpdates();
+  return (
+    <SafeAreaProvider>
+      <Provider store={store}>
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      </Provider>
+    </SafeAreaProvider>
+  );
+};
 
 export default RootLayout
