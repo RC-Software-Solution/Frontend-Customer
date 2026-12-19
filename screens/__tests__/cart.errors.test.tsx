@@ -120,6 +120,21 @@ describe('refusals with a persistent banner and a next action', () => {
   });
 });
 
+describe('the same order still being placed (409 IDEMPOTENCY_IN_PROGRESS)', () => {
+  const PLACING = 'Your order is being placed. Check your orders in a minute before ordering again.';
+  it('says so calmly, keeps the basket, and offers the Orders tab', async () => {
+    await refuse({ status: 409, code: 'IDEMPOTENCY_IN_PROGRESS', message: 'This order is already being placed. Please wait a moment.' });
+
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(alert).toHaveBeenCalledWith('Order in progress', PLACING);
+    expect(within(screen.getByRole('alert')).getByText(PLACING)).toBeTruthy();
+    stillIntact();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Open Orders' }));
+    expect(router.push).toHaveBeenCalledWith('/(tabs)/order-status');
+  });
+});
+
 describe('refusals with an alert only', () => {
   it.each([
     ['no meal session', { status: 400, message: 'Meal session not found' }, expect.stringMatching(/not available for today/i)],

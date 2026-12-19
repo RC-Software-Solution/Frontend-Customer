@@ -121,6 +121,7 @@ export interface CreateOrderRequest {
   items: OrderItem[];
   total_price: number;
   meal_time: 'breakfast' | 'lunch' | 'dinner';
+  target_date?: string; // YYYY-MM-DD of the meal session
 }
 
 export interface UpdateOrderRequest {

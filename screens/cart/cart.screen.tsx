@@ -156,7 +156,8 @@ const handleConfirmOrder = async () => {
           ]
         );
       } else {
-        Alert.alert('Error', shown.alert);
+        // 'placing': an earlier tap's order is still going through. Not an error, so not titled as one.
+        Alert.alert(issue === 'placing' ? 'Order in progress' : 'Error', shown.alert);
       }
       if (shown.banner) {
         const next = shown.action;
