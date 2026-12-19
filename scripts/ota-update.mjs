@@ -7,6 +7,8 @@
 //    start (services/config/api.config.ts), so bundling without it would ship a crash to every phone on the channel.
 // 2. Scans the bundle with scripts/check-bundle.mjs (no dev hosts, no debug logs, the right API URL inlined).
 // 3. Uploads exactly that bundle to the channel of the same name (eas update --skip-bundler).
+// 4. With SENTRY_AUTH_TOKEN (and SENTRY_ORG) set, also uploads its source maps to Sentry, so crash reports from this
+//    update show real file names and lines. Without the token this step is skipped (docs/RELEASE.md).
 // --dry-run stops after step 2 and needs no Expo account.
 import { spawnSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
@@ -30,7 +32,9 @@ if (!apiUrl?.startsWith("https://") || !channel) {
   process.exit(2);
 }
 
-const env = { ...process.env, EXPO_PUBLIC_API_URL: apiUrl, NODE_ENV: "production" };
+// Every EXPO_PUBLIC_* value of the profile (API URL, Sentry DSN and environment), exactly as in its store build
+const env = { ...process.env, ...build.env, NODE_ENV: "production" };
+const sentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN);
 const run = (cmd, args) => {
   console.log(`\n$ ${cmd} ${args.join(" ")}`);
   const r = spawnSync(cmd, args, { stdio: "inherit", env, shell: process.platform === "win32" });
@@ -38,7 +42,10 @@ const run = (cmd, args) => {
 };
 
 rmSync(OUT, { recursive: true, force: true });
-run("npx", ["expo", "export", "--output-dir", OUT, "--dump-assetmap", "--platform", "ios", "--platform", "android", "--clear"]);
+run("npx", [
+  "expo", "export", "--output-dir", OUT, "--dump-assetmap", "--platform", "ios", "--platform", "android", "--clear",
+  ...(sentryUpload ? ["--source-maps"] : []),
+]);
 run("node", ["scripts/check-bundle.mjs", OUT, apiUrl]);
 
 if (dryRun) {
@@ -53,3 +60,5 @@ run("npx", [
   "--skip-bundler", "--input-dir", OUT,
   ...passThrough,
 ]);
+if (sentryUpload) run("npx", ["sentry-expo-upload-sourcemaps", OUT]);
+else console.log("\nSENTRY_AUTH_TOKEN not set: source maps not uploaded to Sentry (crash stacks of this update stay minified).");
