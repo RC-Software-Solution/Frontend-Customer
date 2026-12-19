@@ -11,6 +11,7 @@ import { TokenUtils } from '@/services/utils/token.utils';
 import { API_CONFIG } from '@/services/config/api.config';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AppButton } from '@/components/ui/AppButton';
+import { VersionGate } from '@/components/VersionGate';
 import { useOtaUpdates } from '@/services/updates/ota';
 import { useFonts, Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
 
@@ -91,11 +92,14 @@ const RootLayout = () => {
   useOtaUpdates();
   return (
     <SafeAreaProvider>
-      <Provider store={store}>
-        <AuthProvider>
-          <RootNavigator />
-        </AuthProvider>
-      </Provider>
+      {/* Outside the store and auth: an unsupported version is blocked whether or not anyone is signed in. */}
+      <VersionGate>
+        <Provider store={store}>
+          <AuthProvider>
+            <RootNavigator />
+          </AuthProvider>
+        </Provider>
+      </VersionGate>
     </SafeAreaProvider>
   );
 };

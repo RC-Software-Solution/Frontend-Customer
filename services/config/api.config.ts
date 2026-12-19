@@ -55,6 +55,7 @@ export const API_CONFIG = {
     REFRESH_TOKEN: 'refresh_token',
     USER_DATA: 'user_data',
     INTRO_SEEN: 'has_seen_intro',
+    UPDATE_NOTE_DISMISSED: 'update_note_dismissed', // the latest_version whose "new version" note was closed
   },
 } as const;
 
