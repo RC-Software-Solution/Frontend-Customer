@@ -14,6 +14,10 @@ import { AppButton } from '@/components/ui/AppButton';
 import { VersionGate } from '@/components/VersionGate';
 import { useOtaUpdates } from '@/services/updates/ota';
 import { useFonts, Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
+import { initSentry, reportError } from '@/services/monitoring/sentry';
+
+// Error and crash reporting, before anything renders. Does nothing unless EXPO_PUBLIC_SENTRY_DSN was set at build time.
+initSentry();
 
 // Keep the splash screen up until the saved session has been checked
 SplashScreen.preventAutoHideAsync();
@@ -64,10 +68,14 @@ const RootNavigator = () => {
 
 // Replaces the whole tree after a render error, so it must not need the providers (they may be what failed).
 // "Sign out" is the way out of a crash that repeats for the saved session on every launch.
-export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => {
     SplashScreen.hideAsync(); // the error may have happened before the splash was hidden
   }, []);
+
+  useEffect(() => {
+    reportError(error); // to Sentry, when it is on
+  }, [error]);
 
   const signOut = async () => {
     await Promise.all([

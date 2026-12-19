@@ -9,13 +9,13 @@
       "channel": "preview",
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://api-staging.rcdelivery.com/api" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://api-staging.rcdelivery.com/api", "EXPO_PUBLIC_SENTRY_ENVIRONMENT": "staging" }
     },
     "production": {
       "node": "24.22.1",
       "channel": "production",
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_API_URL": "https://api.rcdelivery.com/api" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://api.rcdelivery.com/api", "EXPO_PUBLIC_SENTRY_ENVIRONMENT": "production" }
     }
   },
   "submit": {

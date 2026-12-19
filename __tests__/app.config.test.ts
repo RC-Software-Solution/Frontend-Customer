@@ -6,6 +6,9 @@ const saved = { ...process.env };
 beforeEach(() => {
   delete process.env.EAS_BUILD_PROFILE;
   delete process.env.EAS_PROJECT_ID;
+  delete process.env.SENTRY_AUTH_TOKEN;
+  delete process.env.SENTRY_ORG;
+  delete process.env.SENTRY_PROJECT;
 });
 afterEach(() => {
   process.env = { ...saved };
@@ -53,6 +56,40 @@ describe('app.config.ts', () => {
     expect(c.runtimeVersion).toEqual({ policy: 'appVersion' });
     expect(c.updates).toMatchObject({ checkAutomatically: 'ON_LOAD', fallbackToCacheTimeout: 0 });
   });
+});
+
+describe('Sentry config plugin (O1)', () => {
+  const sentry = (c: ReturnType<typeof evaluate>) =>
+    (c.plugins ?? []).find((p) => Array.isArray(p) && p[0] === '@sentry/react-native/expo') as [string, Record<string, unknown>];
+
+  it('is added with source-map upload off when there is no SENTRY_AUTH_TOKEN, so builds still work', () => {
+    const [, props] = sentry(evaluate());
+    expect(props).toMatchObject({ project: 'rc-customer', disableAutoUpload: true });
+    expect(props.organization).toBeUndefined();
+    expect(JSON.stringify(props)).not.toMatch(/authToken/);
+  });
+
+  it('uploads when the token and org are set, and never puts the token in the config', () => {
+    process.env.SENTRY_AUTH_TOKEN = 'sntrys_secret';
+    process.env.SENTRY_ORG = 'rc-org';
+    const c = evaluate();
+    expect(sentry(c)[1]).toMatchObject({ organization: 'rc-org', project: 'rc-customer', disableAutoUpload: false });
+    expect(JSON.stringify(c)).not.toContain('sntrys_secret');
+  });
+
+  it('refuses a token without an org (the upload would fail the build)', () => {
+    process.env.SENTRY_AUTH_TOKEN = 'sntrys_secret';
+    expect(() => evaluate()).toThrow(/SENTRY_ORG/);
+  });
+
+  it('keeps the plugins from app.json', () => {
+    expect(evaluate().plugins).toEqual(expect.arrayContaining(appJson.expo.plugins));
+  });
+});
+
+it('gives each build profile its Sentry environment', () => {
+  expect(easJson.build.preview.env.EXPO_PUBLIC_SENTRY_ENVIRONMENT).toBe('staging');
+  expect(easJson.build.production.env.EXPO_PUBLIC_SENTRY_ENVIRONMENT).toBe('production');
 });
 
 it('gives each build profile the update channel of the same name', () => {
