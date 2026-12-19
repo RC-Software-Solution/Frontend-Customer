@@ -100,5 +100,6 @@ describe('scrubber', () => {
       expect(scrubEvent({ message: keep }).message).toBe(keep);
     }
     expect(scrubEvent(null)).toBeNull();
+    expect(scrubEvent({ extra: { city: 'Galle', capacity: 40 } })).toEqual({ extra: { city: '[Filtered]', capacity: 40 } });
   });
 });

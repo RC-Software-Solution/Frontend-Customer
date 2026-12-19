@@ -8,7 +8,7 @@ const FILTERED = "[Filtered]";
 const SENSITIVE_KEY = new RegExp(
   [
     "pass(word)?|secret|token|auth|cookie|api[-_]?key|signature|^session(_?token)?$|^otp$|^pin$|^code$",
-    "e-?mail|phone|mobile|msisdn|contact|address|street|landmark|city|postal|zip|^nic(_?(no|number))?$",
+    "e-?mail|phone|mobile|msisdn|contact|address|street|landmark|^city$|postal|^zip(_?code)?$|^nic(_?(no|number))?$",
     "^(full_?|first_?|last_?|user_?|customer_?|driver_?)?name$",
     "^lat(itude)?$|^(lng|lon|long|longitude)$|location|coords?",
     "forwarded|real-?ip|client-?ip|^ip(_?address)?$|note|instructions|^search$|^q$|^query$",
