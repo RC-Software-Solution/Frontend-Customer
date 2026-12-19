@@ -24,7 +24,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   await AsyncStorage.clear();
   check.mockResolvedValue({ kind: 'ok' });
-  openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, fn: any) => {
     onAppState = fn;
     return { remove: jest.fn() } as any;

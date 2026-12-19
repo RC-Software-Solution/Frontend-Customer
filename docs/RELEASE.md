@@ -12,8 +12,8 @@ Commands are bash (Git Bash on Windows). Builds run on EAS; `android/` and `ios/
     update channel `preview`.
   - `production`: store builds, build numbers auto-increment, `EXPO_PUBLIC_API_URL=https://api.rcdelivery.com/api`,
     update channel `production`.
-- Over-the-air updates: `expo-updates` with EAS Update. `runtimeVersion` uses the `appVersion` policy, so a build of
-  `expo.version` 1.2.0 only takes updates published for 1.2.0. See [Over-the-air updates](#over-the-air-updates).
+- Over-the-air updates: `expo-updates` with EAS Update, configured in `app.config.ts`. `runtimeVersion` uses the
+  `appVersion` policy, so a build of `expo.version` 1.2.0 only takes updates published for 1.2.0. See [Over-the-air updates](#over-the-air-updates).
 - Minimum version: on launch and on returning to the foreground (at most every 4 h) the app asks
   `GET /api/users/app-version?app=customer&platform=ios|android`. Below `min_version` it shows a blocking "Please
   update" screen, below `latest_version` a note the customer can close. Any failure lets the app carry on.
@@ -29,12 +29,13 @@ None of these is done yet. Tick each item and write the date.
   has no matching client in the file. Date: ____
 - [ ] EAS project: `npx eas-cli@latest init` creates `<owner>/rc-customer` and writes `extra.eas.projectId` into `app.json`.
   Owner: ____
-- [ ] EAS Update: right after `init`, run `npx eas-cli@latest update:configure`. It replaces the placeholder
-  `updates.url` (`https://u.expo.dev/EAS_PROJECT_ID`) in `app.json` with `https://u.expo.dev/<projectId>` and keeps the
-  `runtimeVersion` policy and the `eas.json` channels already set. If it says it cannot edit a dynamic config, set
-  `updates.url` in `app.json` by hand. `app.config.ts` refuses every EAS build while the placeholder is there, because a
-  binary built with it would never receive an update. The free plan covers a limited number of monthly updated users:
-  check expo.dev/pricing before launch. Date: ____
+- [ ] EAS Update: nothing more to run. `app.config.ts` builds `updates.url` (`https://u.expo.dev/<projectId>`) from
+  the `extra.eas.projectId` that `init` wrote, and sets `runtimeVersion` (`appVersion`) and the update settings; the
+  `eas.json` profiles already name their channels. Do not run `eas update:configure`: it would try to write the same
+  settings into `app.json`. Until `init` has run, the URL is a placeholder and `app.config.ts` refuses every EAS build,
+  because a binary built that way could never receive an update. Check with `npx expo config --type public` that
+  `updates.url` ends in the real id. The free plan covers a limited number of monthly updated users: check
+  expo.dev/pricing before launch. Date: ____
 - [ ] Minimum-version policy: once the app is in both stores, set `update_url` for `customer` on each platform in the
   backend's app-version settings (App Store link for iOS, Play link for Android) and leave `min_version` at `0.0.0`.
 - [ ] Credentials: let EAS generate the Android upload key and the iOS distribution certificate and profile. Store the
@@ -118,7 +119,7 @@ If an update crashes on launch, `expo-updates` falls back to the previous workin
 |---|---|
 | Screens, styles, text, business logic, API calls, JS-only npm packages, images bundled by `require` | `eas update` |
 | Adding, removing or upgrading a package with native code (`expo-*`, `react-native-*`), an Expo SDK upgrade | store build, bump `expo.version` |
-| `app.json` native settings: plugins, permissions, icon, splash, bundle id or package, `scheme`, `updates`, `runtimeVersion` | store build, bump `expo.version` |
+| `app.json` native settings: plugins, permissions, icon, splash, bundle id or package, `scheme`; the `updates` or `runtimeVersion` settings in `app.config.ts` | store build, bump `expo.version` |
 | `google-services.json`, push credentials, anything under `ios/` or `android/` after prebuild | store build, bump `expo.version` |
 | A fix that needs a new backend version too | deploy the backend first (old builds must keep working), then `eas update` |
 
