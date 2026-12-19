@@ -17,6 +17,13 @@ Commands are bash (Git Bash on Windows). Builds run on EAS; `android/` and `ios/
 - Minimum version: on launch and on returning to the foreground (at most every 4 h) the app asks
   `GET /api/users/app-version?app=customer&platform=ios|android`. Below `min_version` it shows a blocking "Please
   update" screen, below `latest_version` a note the customer can close. Any failure lets the app carry on.
+- Error and crash reporting (go-live O1): `@sentry/react-native` with its Expo config plugin, **off unless
+  `EXPO_PUBLIC_SENTRY_DSN` is set** when the bundle is built (`services/monitoring/sentry.ts`). `eas.json` sets
+  `EXPO_PUBLIC_SENTRY_ENVIRONMENT` (`staging` for preview, `production`); the DSN is not set yet. No screenshots, view
+  hierarchy, touch breadcrumbs, tracing or replay, and every event is scrubbed of names, phones, emails and addresses
+  (`services/monitoring/sentryScrub.ts`). Source maps upload during EAS builds only when `SENTRY_AUTH_TOKEN` and
+  `SENTRY_ORG` are set; without them builds still succeed and crash stacks stay minified. The Sentry projects, alerts
+  and a test error are described in the Backend's `docs/deploy/SENTRY.md`.
 - `scripts/check-bundle.mjs <dir> <expectedApiUrl>` scans every `.js`, `.hbc`, `.bundle` and `.jsbundle` file under `<dir>` for LAN IPs,
   `127.0.0.1`, `[API_CLIENT]` debug logs and private keys, and checks that the expected API URL was inlined.
 
@@ -80,6 +87,12 @@ None of these is done yet. Tick each item and write the date.
   one-off script; new deletions keep using a random hash. Check afterwards that
   `SELECT COUNT(*) FROM users WHERE status = 'deleted' AND email NOT LIKE 'deleted-%@deleted.invalid'` returns 0. Date: ____
 - [ ] Rotate the backend signing key (`private.pem`) before launch.
+- [ ] Sentry (go-live O1), once the owner has the account (Backend `docs/deploy/SENTRY.md`): create the `rc-customer`
+  project (React Native). Put its DSN in `eas.json` as `EXPO_PUBLIC_SENTRY_DSN` in both build profiles' `env` (a DSN is
+  not a secret; it only allows sending events). For readable stack traces, add `SENTRY_AUTH_TOKEN` (an organization
+  token with source-map upload rights, visibility "Secret") and `SENTRY_ORG` as EAS environment variables for both
+  environments: `npx eas-cli@latest env:create`. A token without `SENTRY_ORG` stops the build with a clear error. Then
+  update the Store listing answers below (crash data). Date: ____
 - [ ] Web account-deletion page live (see Store listing answers). Google Play rejects the listing without it.
 
 ## Every release
@@ -143,7 +156,9 @@ the version for every store build.
 3. Preview first: `npm run ota-update -- preview "<what changed>"` (`scripts/ota-update.mjs`). It bundles with the profile's
    `EXPO_PUBLIC_API_URL` from `eas.json` (`eas update` does not read the build env, and a bundle without the https URL
    refuses to start), runs `scripts/check-bundle.mjs` on it, then uploads that bundle to the `preview` channel with
-   `--environment preview`. Cold-start a preview build twice (the first start downloads, the second runs the update)
+   `--environment preview`. It passes every `env` value of the profile, so the Sentry DSN and environment are inlined
+   like in the store build. With `SENTRY_AUTH_TOKEN` and `SENTRY_ORG` exported it also uploads the update's source maps
+   to Sentry (`sentry-expo-upload-sourcemaps`); without them it says so and skips that step. Cold-start a preview build twice (the first start downloads, the second runs the update)
    and check the fix.
 4. Production, staged: `npm run ota-update -- production "<what changed>" --rollout-percentage 10`, watch
    for an hour, then raise it with `npx eas-cli@latest update:edit` (or republish at 100%).
@@ -160,7 +175,8 @@ Also check: a release build started with an `http://` API URL refuses to start; 
 version the app shows "Please update" and its button opens the store; with `latest_version` above it a note appears and
 stays closed after closing it; with the app-version endpoint down the app works normally; an update published to the
 build's channel is running after two cold starts; the app recovers from a crash screen
-via the error boundary; the session survives past one hour (silent token refresh); the keyboard does not cover inputs.
+via the error boundary; with a Sentry DSN set, a deliberate error (Backend `docs/deploy/SENTRY.md`) shows up in the
+`rc-customer` project with no name, phone or address in it; the session survives past one hour (silent token refresh); the keyboard does not cover inputs.
 
 ## Rollback
 JavaScript problem: roll the update back or publish a fixed one (see [Over-the-air updates](#over-the-air-updates)).
@@ -171,7 +187,8 @@ blocked). Never reuse a build number.
 ## Store listing answers
 Based on what the app sends today: sign-up sends full name, email, phone and a typed delivery address ("Location");
 sign-up and sign-in both send the device push token; orders and their payment status are stored by the backend. The app has no
-analytics, crash reporting, advertising, location permission or in-app payment. Re-check this list when any of that changes.
+analytics, advertising, location permission or in-app payment. Crash reporting (Sentry) is built in but sends nothing
+until `EXPO_PUBLIC_SENTRY_DSN` is set; the answers below include it for when it is on. Re-check this list when any of that changes.
 Items marked "confirm before submitting" are not established from the code.
 
 - Privacy policy URL: ____ (must list name, email, phone, delivery address, order history, device push token;
@@ -183,9 +200,14 @@ Items marked "confirm before submitting" are not established from the code.
 - Google Play Data safety: personal info (name, email, phone, address), app activity (order history; confirm before
   submitting whether Play wants this under "App activity" or "Financial info > purchase history"), device or other IDs
   (push token); collected, not shared; required for the service; encrypted in transit; deletion available.
+  With Sentry on, add App info and performance: crash logs and diagnostics (device model, OS and app version, the
+  error and its stack), plus a random install id Sentry generates (device or other IDs); collected for app
+  functionality and analytics (crash diagnosis), not shared (Sentry is a service provider), not linked to the account.
 - App Store privacy labels: Contact Info (name, email, phone, physical address) and Purchases (order history),
   linked to the user, used for App Functionality; no tracking. Confirm before submitting whether the push token needs
   declaring (Apple's "Device ID" usually means advertising or vendor IDs, which the app does not read).
+  With Sentry on, add Diagnostics: Crash Data and Other Diagnostic Data, not linked to the user, used for App
+  Functionality; no tracking.
 - App Review notes: demo customer account `____ / ____` with an active delivery area. The app has no in-app payment;
   orders are paid outside the app (confirm before submitting: cash on delivery), so there is nothing to purchase in it.
 - Export compliance: HTTPS only (`ios.config.usesNonExemptEncryption: false` in `app.json`).
