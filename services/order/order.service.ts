@@ -4,6 +4,7 @@
  */
 
 import { OrderApiClient } from '../clients/order-api.client';
+import { CheckoutKey } from './checkout-key';
 import { ErrorUtils } from '../utils/error.utils';
 import { logApiError } from '../utils/log';
 import { 
@@ -13,24 +14,50 @@ import {
   GetOrdersRequest
 } from '../types/api.types';
 
+// How long to wait before asking again when the server says the same order is still being placed (409).
+export const IN_PROGRESS_WAIT_MS = 2000;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 export class OrderService {
   private orderApiClient: OrderApiClient;
+  private checkoutKey = new CheckoutKey();
 
-  constructor() {
+  constructor(private wait: (ms: number) => Promise<void> = sleep) {
     this.orderApiClient = new OrderApiClient();
   }
 
   /**
-   * Create a new order
+   * Create a new order, idempotently: every attempt at the same basket carries the same Idempotency-Key
+   * (see checkout-key.ts), so a retry after a lost answer gets the order that was already placed
+   * (a replayed 201, which is a success) instead of a second one.
+   *
+   * 409 IDEMPOTENCY_IN_PROGRESS: an earlier attempt is still being placed. Wait, ask once more with the same
+   * key, and if it is still in progress throw that 409 (classifyCheckoutError calls it 'placing').
+   * 422 IDEMPOTENCY_KEY_REUSED: the server saw this key with another basket. Try once with a fresh key.
    */
-  async createOrder(orderData: CreateOrderRequest): Promise<{ order_id: string; message: string }> {
+  async createOrder(orderData: CreateOrderRequest): Promise<{ order_id: string; message: string; replayed: boolean }> {
     try {
       // Validate order data
       this.validateOrderData(orderData);
-      
-      const result = await this.orderApiClient.createOrder(orderData);
-      
-      console.log('✅ Order created successfully:', result.order_id);
+
+      let key = this.checkoutKey.keyFor(orderData);
+      let result;
+      try {
+        result = await this.orderApiClient.createOrder(orderData, key);
+      } catch (error: any) {
+        if (error?.status === 409 && error?.code === 'IDEMPOTENCY_IN_PROGRESS') {
+          await this.wait(IN_PROGRESS_WAIT_MS);
+        } else if (error?.status === 422 && error?.code === 'IDEMPOTENCY_KEY_REUSED') {
+          key = this.checkoutKey.rotate(orderData);
+        } else {
+          throw error;
+        }
+        result = await this.orderApiClient.createOrder(orderData, key);
+      }
+
+      this.checkoutKey.clear();
+      console.log(result.replayed ? '✅ Order was already placed:' : '✅ Order created successfully:', result.order_id);
       return result;
     } catch (error) {
       logApiError('❌ Order creation failed:', error);

@@ -1,9 +1,10 @@
 // What the customer is told when the server refuses an order.
-// The backend sends no error code: the HTTP status plus the message is all there is
+// The backend sends no error code for most refusals: the HTTP status plus the message is all there is
 // (order.controller.js:28-66,172-179, authMiddleware.js:36), so the message decides unless the status is clear.
-export type CheckoutErrorClass = 'unpaid' | 'noArea' | 'noSession' | 'closed' | 'stale' | 'offline' | 'disabled' | 'server' | 'other';
+// The idempotency refusals are the exception: they carry a code.
+export type CheckoutErrorClass = 'placing' | 'unpaid' | 'noArea' | 'noSession' | 'closed' | 'stale' | 'offline' | 'disabled' | 'server' | 'other';
 
-export type CheckoutRoute = '/(tabs)/pending-payments' | '/(tabs)/profile' | '/(tabs)';
+export type CheckoutRoute = '/(tabs)/order-status' | '/(tabs)/pending-payments' | '/(tabs)/profile' | '/(tabs)';
 
 export type CheckoutNotice = {
   alert: string; // the immediate Alert('Error', ...)
@@ -12,6 +13,8 @@ export type CheckoutNotice = {
 };
 
 export function classifyCheckoutError(error: any): CheckoutErrorClass {
+  // The same order is still being placed (the idempotency key's earlier attempt has not finished).
+  if (error?.status === 409 && error?.code === 'IDEMPOTENCY_IN_PROGRESS') return 'placing';
   if (error?.status === 0 && error?.code === 'NETWORK_ERROR') return 'offline';
   if (error?.status === 403) return 'disabled';
   if (error?.status >= 500) return 'server';
@@ -25,12 +28,15 @@ export function classifyCheckoutError(error: any): CheckoutErrorClass {
   return 'other';
 }
 
+const PLACING = "Your order is being placed. Check your orders in a minute before ordering again.";
 const UNPAID = 'You have 2 or more unpaid orders. Pay them to order again.';
 const NO_AREA = "Your delivery area hasn't been assigned yet, so orders can't be placed. Please contact RC Caterings.";
 
 export function checkoutNotice(cls: CheckoutErrorClass, message?: string): CheckoutNotice {
   const fallback = message || 'Failed to place order. Please try again.';
   switch (cls) {
+    case 'placing':
+      return { alert: PLACING, banner: PLACING, action: { label: 'Open Orders', route: '/(tabs)/order-status' } };
     case 'unpaid':
       return { alert: UNPAID, banner: UNPAID, action: { label: 'View unpaid orders', route: '/(tabs)/pending-payments' } };
     case 'noArea':

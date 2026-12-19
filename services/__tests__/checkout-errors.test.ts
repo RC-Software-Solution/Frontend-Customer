@@ -2,6 +2,8 @@ import { classifyCheckoutError, checkoutNotice } from '../utils/checkout-errors'
 
 describe('classifyCheckoutError', () => {
   const rows: [string, any, string][] = [
+    ['placing, by its code', { status: 409, code: 'IDEMPOTENCY_IN_PROGRESS', message: 'This order is already being placed.' }, 'placing'],
+    ['a 409 without that code is not placing', { status: 409, message: 'Conflict' }, 'other'],
     ['unpaid, with status', { status: 400, message: 'You have more than two unpaid order' }, 'unpaid'],
     ['unpaid, plain Error (the old test shape)', new Error('You have more than two unpaid order'), 'unpaid'],
     ['unpaid, case-insensitive', new Error('YOU HAVE MORE THAN TWO UNPAID ORDERS'), 'unpaid'],

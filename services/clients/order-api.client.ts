@@ -4,6 +4,7 @@
  */
 
 import { BaseApiClient } from './base-api.client';
+import { ErrorUtils } from '../utils/error.utils';
 import { 
   Order, 
   CreateOrderRequest, 
@@ -17,11 +18,22 @@ export class OrderApiClient extends BaseApiClient {
   }
 
   /**
-   * Create a new order
+   * Create a new order. With an idempotency key, a repeat of the same order (a retry) gets the original
+   * order back with Idempotent-Replayed: true instead of a second order. The key rides in the request's
+   * own headers, so the 401 renew-and-replay in BaseApiClient sends it again unchanged.
    */
-  async createOrder(orderData: CreateOrderRequest): Promise<{ order_id: string; message: string }> {
-    const response = await this.post<{ order_id: string; message: string }>('/orders', orderData);
-    return response.data;
+  async createOrder(
+    orderData: CreateOrderRequest,
+    idempotencyKey?: string,
+  ): Promise<{ order_id: string; message: string; replayed: boolean }> {
+    try {
+      const response = await this.client.post<{ order_id: string; message: string }>('/orders', orderData, {
+        headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+      });
+      return { ...response.data, replayed: String(response.headers?.['idempotent-replayed']) === 'true' };
+    } catch (error) {
+      throw ErrorUtils.createApiError(error);
+    }
   }
 
   /**

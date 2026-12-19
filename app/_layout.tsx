@@ -11,6 +11,8 @@ import { TokenUtils } from '@/services/utils/token.utils';
 import { API_CONFIG } from '@/services/config/api.config';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AppButton } from '@/components/ui/AppButton';
+import { VersionGate } from '@/components/VersionGate';
+import { useOtaUpdates } from '@/services/updates/ota';
 import { useFonts, Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
 
 // Keep the splash screen up until the saved session has been checked
@@ -29,20 +31,24 @@ const RootNavigator = () => {
   if (!ready) return null;
 
   // Stack.Protected: routes in a guarded group are unreachable (and redirect) when guard is false.
-  // SDK 58 resolves the default redirect "/" to (tabs)/index, which is itself guarded and loops forever,
-  // so the logged-in group names where index would send a logged-out user.
+  // Each group names the route its users go to when the guard flips (log in, log out). expo-router 58.1 wants a
+  // route of this Stack there ({ name }), not a link: with a link, or with none, the screen stayed blank after
+  // signing in, because index's <Redirect> no longer runs when the guard sends the user back to it.
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
 
-      <Stack.Protected guard={isAuthenticated} redirectTo={hasSeenIntro ? '/(routes)/login' : '/(routes)/onboarding'}>
+      <Stack.Protected
+        guard={isAuthenticated}
+        redirectTo={{ name: hasSeenIntro ? '(routes)/login/index' : '(routes)/onboarding/index' }}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(routes)/cart/index" />
         <Stack.Screen name="(routes)/menu/index" />
         <Stack.Screen name="(routes)/order-history/index" />
       </Stack.Protected>
 
-      <Stack.Protected guard={!isAuthenticated}>
+      <Stack.Protected guard={!isAuthenticated} redirectTo={{ name: '(tabs)' }}>
         <Stack.Screen name="(routes)/onboarding/index" />
         <Stack.Screen name="(routes)/welcome-intro/index" />
         <Stack.Screen name="(routes)/login/index" />
@@ -86,14 +92,20 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   );
 }
 
-const RootLayout = () => (
-  <SafeAreaProvider>
-    <Provider store={store}>
-      <AuthProvider>
-        <RootNavigator />
-      </AuthProvider>
-    </Provider>
-  </SafeAreaProvider>
-);
+const RootLayout = () => {
+  useOtaUpdates();
+  return (
+    <SafeAreaProvider>
+      {/* Outside the store and auth: an unsupported version is blocked whether or not anyone is signed in. */}
+      <VersionGate>
+        <Provider store={store}>
+          <AuthProvider>
+            <RootNavigator />
+          </AuthProvider>
+        </Provider>
+      </VersionGate>
+    </SafeAreaProvider>
+  );
+};
 
 export default RootLayout
