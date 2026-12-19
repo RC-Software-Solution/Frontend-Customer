@@ -31,20 +31,24 @@ const RootNavigator = () => {
   if (!ready) return null;
 
   // Stack.Protected: routes in a guarded group are unreachable (and redirect) when guard is false.
-  // SDK 58 resolves the default redirect "/" to (tabs)/index, which is itself guarded and loops forever,
-  // so the logged-in group names where index would send a logged-out user.
+  // Each group names the route its users go to when the guard flips (log in, log out). expo-router 58.1 wants a
+  // route of this Stack there ({ name }), not a link: with a link, or with none, the screen stayed blank after
+  // signing in, because index's <Redirect> no longer runs when the guard sends the user back to it.
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
 
-      <Stack.Protected guard={isAuthenticated} redirectTo={hasSeenIntro ? '/(routes)/login' : '/(routes)/onboarding'}>
+      <Stack.Protected
+        guard={isAuthenticated}
+        redirectTo={{ name: hasSeenIntro ? '(routes)/login/index' : '(routes)/onboarding/index' }}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(routes)/cart/index" />
         <Stack.Screen name="(routes)/menu/index" />
         <Stack.Screen name="(routes)/order-history/index" />
       </Stack.Protected>
 
-      <Stack.Protected guard={!isAuthenticated}>
+      <Stack.Protected guard={!isAuthenticated} redirectTo={{ name: '(tabs)' }}>
         <Stack.Screen name="(routes)/onboarding/index" />
         <Stack.Screen name="(routes)/welcome-intro/index" />
         <Stack.Screen name="(routes)/login/index" />
