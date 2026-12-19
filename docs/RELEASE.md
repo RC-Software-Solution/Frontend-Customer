@@ -36,8 +36,10 @@ None of these is done yet. Tick each item and write the date.
   because a binary built that way could never receive an update. Check with `npx expo config --type public` that
   `updates.url` ends in the real id. The free plan covers a limited number of monthly updated users: check
   expo.dev/pricing before launch. Date: ____
-- [ ] Minimum-version policy: once the app is in both stores, set `update_url` for `customer` on each platform in the
-  backend's app-version settings (App Store link for iOS, Play link for Android) and leave `min_version` at `0.0.0`.
+- [ ] Minimum-version policy: once the app is in both stores, set the user-service environment variables
+  `APP_UPDATE_URL_CUSTOMER_IOS` (App Store link) and `APP_UPDATE_URL_CUSTOMER_ANDROID` (Play link), and leave
+  `APP_MIN_VERSION_CUSTOMER_<PLATFORM>` unset (it defaults to `0.0.0`, which never blocks). Without an update URL the
+  "Please update" screen has no button and tells the customer to update from the store.
 - [ ] Credentials: let EAS generate the Android upload key and the iOS distribution certificate and profile. Store the
   Android upload-key backup and the App Store Connect API key in the company password manager. Turn Play App Signing on.
 - [ ] Firebase Android API key: restrict it to `com.rcdelivery.customer` and the EAS upload-key SHA-1 (`eas credentials`,
@@ -101,9 +103,10 @@ This is the store-build release. For a JavaScript-only fix, see [Over-the-air up
 7. Android: promote internal -> production with a staged rollout (10%, then 50%, then 100% after 48 h without new
    crashes in Play vitals). iOS: phased release on.
 
-8. After the new version is live in both stores, update `latest_version` for `customer` in the backend so older
-   versions see the "new version" note. Raise `min_version` only to force an upgrade (an API change old versions cannot
-   handle, a serious bug), and only once the version it names is live in both stores.
+8. After the new version is live in both stores, set `APP_LATEST_VERSION_CUSTOMER_IOS` and `..._ANDROID` on the
+   user service so older versions see the "new version" note. Raise `APP_MIN_VERSION_CUSTOMER_<PLATFORM>` only to
+   force an upgrade (an API change old versions cannot handle, a serious bug), and only once the version it names is
+   live in that store. The server caches the answer for 5 minutes; apps check at most every 4 h while running.
 
 ## Over-the-air updates
 EAS Update ships a new JavaScript bundle and assets to installed builds without store review.
