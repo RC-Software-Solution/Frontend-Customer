@@ -33,3 +33,7 @@ jest.mock('@expo-google-fonts/nunito', () => ({
 // Reanimated's worklets runtime is native-only under Jest (see the note at the top of components/ui/Skeleton.tsx): use the libraries' own jest mocks.
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+
+// Sentry's SDK is native, and its ESM build doesn't load under Jest: a stand-in that records calls
+// (services/__tests__/sentry.test.ts checks them).
+jest.mock('@sentry/react-native', () => ({ init: jest.fn(), captureException: jest.fn() }));
