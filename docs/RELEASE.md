@@ -140,12 +140,12 @@ the version for every store build.
 1. Commit the fix on the release it targets. For the version in the stores, branch from its tag (`v<version>`) if
    `main` already has native changes; `expo.version` must equal the store version or nobody receives the update.
 2. Tests and lint green.
-3. Preview first: `node scripts/ota-update.mjs preview "<what changed>"`. It bundles with the profile's
+3. Preview first: `npm run ota-update -- preview "<what changed>"` (`scripts/ota-update.mjs`). It bundles with the profile's
    `EXPO_PUBLIC_API_URL` from `eas.json` (`eas update` does not read the build env, and a bundle without the https URL
    refuses to start), runs `scripts/check-bundle.mjs` on it, then uploads that bundle to the `preview` channel with
    `--environment preview`. Cold-start a preview build twice (the first start downloads, the second runs the update)
    and check the fix.
-4. Production, staged: `node scripts/ota-update.mjs production "<what changed>" --rollout-percentage 10`, watch
+4. Production, staged: `npm run ota-update -- production "<what changed>" --rollout-percentage 10`, watch
    for an hour, then raise it with `npx eas-cli@latest update:edit` (or republish at 100%).
    `--dry-run` builds and scans without uploading, and needs no Expo account.
 

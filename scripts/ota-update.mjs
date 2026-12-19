@@ -1,6 +1,6 @@
 // Publishes an over-the-air update (EAS Update) the safe way. See docs/RELEASE.md.
 //
-//   node scripts/ota-update.mjs <preview|production> "<message>" [--dry-run] [extra eas update flags...]
+//   npm run ota-update -- <preview|production> "<message>" [--dry-run] [extra eas update flags...]
 //
 // 1. Bundles with the same EXPO_PUBLIC_API_URL as that profile's store build (eas.json build.<profile>.env).
 //    `eas update` does not read eas.json's build env, and a release bundle without an https API URL refuses to
@@ -19,7 +19,7 @@ const passThrough = rest.filter((a) => a !== "--dry-run");
 const eas = JSON.parse(readFileSync(new URL("../eas.json", import.meta.url), "utf8"));
 const build = eas.build?.[profile];
 if (!build || !message) {
-  console.error('usage: node scripts/ota-update.mjs <preview|production> "<message>" [--dry-run] [eas update flags]');
+  console.error('usage: npm run ota-update -- <preview|production> "<message>" [--dry-run] [eas update flags]');
   console.error(`profiles in eas.json: ${Object.keys(eas.build ?? {}).join(", ")}`);
   process.exit(2);
 }
