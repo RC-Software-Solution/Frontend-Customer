@@ -12,6 +12,7 @@ import { EditProfileForm } from '@/components/profile/EditProfileForm';
 import { ChangePasswordModal } from '@/components/profile/ChangePasswordModal';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
+import { LegalCard } from '@/components/LegalLinks';
 import { initials } from './initials';
 import { color, space } from '@/theme';
 
@@ -141,6 +142,8 @@ const Profile = () => {
                             <Ionicons name="chevron-forward" size={18} color={color.subtle} />
                         </TouchableOpacity>
                     </Card>
+
+                    <LegalCard style={styles.group} />
 
                     <AppButton title="Logout" variant="outline" onPress={handleLogout} />
 

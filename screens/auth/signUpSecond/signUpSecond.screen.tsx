@@ -6,6 +6,7 @@ import { validateNewPassword } from "@/services/utils/validation";
 import { Field } from '@/components/ui/Field';
 import { AppButton } from '@/components/ui/AppButton';
 import { AuthLayout } from '@/components/ui/AuthLayout';
+import { LegalConsent } from '@/components/LegalLinks';
 export default function signUpSecondScreen() {
     const params = useLocalSearchParams(); // Retrieve user data from previous screen
 
@@ -90,6 +91,8 @@ export default function signUpSecondScreen() {
                 }
                 error={Error.confirmPasswordError || undefined}
             />
+
+            <LegalConsent />
 
             <AppButton
                 title="Create account"
