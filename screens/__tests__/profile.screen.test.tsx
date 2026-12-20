@@ -62,6 +62,23 @@ describe('profile view', () => {
   });
 });
 
+describe('layout', () => {
+  const saved = { ...process.env };
+  afterEach(() => {
+    process.env = { ...saved };
+  });
+
+  it('puts Delete Account above the legal links, so it is in the first screenful on a small phone', async () => {
+    process.env.EXPO_PUBLIC_API_URL = 'https://api.example.com/api';
+    await mount();
+    expect(screen.getByText('Privacy Policy')).toBeTruthy();
+    const tree = JSON.stringify(screen.toJSON());
+    const at = (label: string) => tree.indexOf(`"${label}"`);
+    expect(at('Delete Account')).toBeGreaterThan(at('Logout'));
+    expect(at('Delete Account')).toBeLessThan(at('Privacy Policy'));
+  });
+});
+
 describe('editing the profile', () => {
   it('opens a form filled with the current name, location and phone (email stays out of it)', async () => {
     await mount();
