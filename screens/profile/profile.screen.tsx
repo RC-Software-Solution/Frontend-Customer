@@ -143,8 +143,6 @@ const Profile = () => {
                         </TouchableOpacity>
                     </Card>
 
-                    <LegalCard style={styles.group} />
-
                     <AppButton title="Logout" variant="outline" onPress={handleLogout} />
 
                     <View style={styles.dangerZone}>
@@ -158,6 +156,10 @@ const Profile = () => {
                             <AppText variant="caption" weight="bold" tone="danger">Delete Account</AppText>
                         </TouchableOpacity>
                     </View>
+
+                    {/* Below the account actions so Delete Account stays in the first screenful on small phones
+                        (App Store 5.1.1(v) wants it easy to find); the legal links can scroll. */}
+                    <LegalCard style={styles.legal} />
                 </>
             )}
             <ChangePasswordModal visible={changingPassword} onClose={() => setChangingPassword(false)} />
@@ -186,6 +188,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     group: { padding: 0, marginBottom: space.md },
+    legal: { padding: 0, marginTop: space.lg },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
