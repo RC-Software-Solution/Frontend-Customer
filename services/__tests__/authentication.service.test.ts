@@ -27,6 +27,25 @@ describe('login', () => {
   });
 });
 
+describe('login refusals', () => {
+  it.each([
+    ['pending approval (403)', { status: 403, message: 'Your account is pending approval.' }],
+    ['wrong password (401)', { status: 401, message: 'Invalid credentials' }],
+    ['no connection', { status: 0, code: 'NETWORK_ERROR', message: 'Network error - please check your connection' }],
+  ])('rethrows %s without logging it, so no LogBox toast covers the screen message', async (_n, refusal) => {
+    mockApi.login.mockRejectedValue(refusal);
+    await expect(svc.login({ email: 'a@x.com', password: 'pw' })).rejects.toMatchObject(refusal);
+    expect(console.error).not.toHaveBeenCalled();
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it('still logs a server fault', async () => {
+    mockApi.login.mockRejectedValue({ status: 500, message: 'boom' });
+    await expect(svc.login({ email: 'a@x.com', password: 'pw' })).rejects.toMatchObject({ status: 500 });
+    expect(console.error).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('logout', () => {
   beforeEach(async () => {
     mockApi.login.mockResolvedValue({ access_token: 'a', refresh_token: 'r', user });
