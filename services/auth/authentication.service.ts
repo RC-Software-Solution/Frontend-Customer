@@ -38,8 +38,13 @@ export class AuthenticationService {
       
       return response;
     } catch (error) {
-      console.error('Login failed:', error);
-      throw ErrorUtils.createApiError(error);
+      const apiError = ErrorUtils.createApiError(error);
+      // The sign-in screen shows every refusal (wrong password, pending approval, no connection) in its own
+      // words. Logging those too puts a raw LogBox toast ("Login failed: {...}") under the friendly message,
+      // so log only what the screen can't explain: a server fault or a bug.
+      const expected = ErrorUtils.isOffline(apiError) || (apiError.status >= 400 && apiError.status < 500);
+      if (!expected) console.error('Login failed:', apiError);
+      throw apiError;
     }
   }
 
