@@ -1,4 +1,4 @@
-import { View, FlatList, StyleSheet } from 'react-native'
+import { View, FlatList } from 'react-native'
 import React, { useCallback, useRef, useState } from 'react'
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
@@ -9,7 +9,9 @@ import { AppText } from '@/components/ui/AppText';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState, StaleNotice } from '@/components/ui/ErrorState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
-import { color, space } from '@/theme';
+import { ScreenTitle } from '@/components/ui/ScreenTitle';
+import { space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 import { authService } from '@/services/instances';
 import { Notice } from '@/services/types/api.types';
 import { useAuth } from '@/services/hooks/useAuth';
@@ -20,6 +22,8 @@ const formatDate = (iso: string) =>
     new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Colombo' });
 
 const Notification = () => {
+    const { color } = useTheme();
+    const styles = useStyles();
     const padding = useScreenPadding({ tabBar: true, gutters: false });
     const dispatch = useDispatch();
     const userId = useAuth().user?.id;
@@ -66,19 +70,19 @@ const Notification = () => {
         return (
             <Card
                 testID={`notice-${item.id}`}
-                style={[styles.notice, unread ? styles.unread : styles.read]}
+                style={[styles.notice, unread && styles.unread]}
             >
-                <View style={[styles.disc, { backgroundColor: unread ? color.brandSoft : color.field }]}>
-                    <Ionicons name="megaphone-outline" size={20} color={unread ? color.brandStrong : color.muted} />
+                <View style={styles.disc}>
+                    <Ionicons name="megaphone-outline" size={20} color={color.onChip} />
                 </View>
                 <View style={{ flex: 1 }}>
-                    <AppText variant="body" weight={unread ? 'bold' : 'semibold'} tone={unread ? 'ink' : 'muted'}>
+                    <AppText weight={unread ? 'bold' : 'regular'}>
                         {item.title}
                     </AppText>
-                    <AppText variant="caption" tone="muted" style={{ marginTop: space.xs }}>
+                    <AppText variant="secondary" tone="muted" style={{ marginTop: 2 }}>
                         {item.body}
                     </AppText>
-                    <AppText variant="micro" tone="muted" style={{ marginTop: space.sm - 2 }}>
+                    <AppText variant="secondary" tone="muted" style={{ marginTop: space.xs }}>
                         {formatDate(item.createdAt)}
                     </AppText>
                 </View>
@@ -103,12 +107,7 @@ const Notification = () => {
 
     return (
         <View style={[styles.container, { paddingTop: padding.paddingTop }]}>
-            <View style={{ alignItems: 'flex-start', marginTop: 0, marginHorizontal: space.md }}>
-                <AppText variant="h1" weight="bold">RC Caterings</AppText>
-            </View>
-            <View style={{ alignItems: 'flex-start', marginTop: space.sm + space.xs, marginBottom: space.sm + space.xs, marginHorizontal: space.md }}>
-                <AppText variant="h2" weight="bold">Notifications</AppText>
-            </View>
+            <ScreenTitle eyebrow="RC Caterings" title="Notifications" />
             <FlatList
                 testID="notices-list"
                 data={notices}
@@ -127,22 +126,13 @@ const Notification = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
     container: { flex: 1, backgroundColor: color.bg },
     emptyContent: { flexGrow: 1, justifyContent: 'center' },
-    notice: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: space.sm + space.xs,
-        marginHorizontal: space.md,
-        marginBottom: space.sm + space.xs,
-        borderWidth: 2,
-    },
-    unread: { borderColor: color.brandSoft },
-    read: { backgroundColor: 'transparent', borderColor: color.border, shadowOpacity: 0, elevation: 0 },
-    disc: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+    notice: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm + space.xs, marginHorizontal: space.md, padding: space.sm + space.xs },
+    unread: { backgroundColor: color.unreadBg },
+    disc: { width: 40, height: 40, borderRadius: 20, backgroundColor: color.chip, alignItems: 'center', justifyContent: 'center' },
     dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: color.brandStrong, marginTop: 5 },
-});
+}));
 
-
-export default Notification
+export default Notification;
