@@ -90,10 +90,6 @@ export const themes: Record<Scheme, Theme> = {
   dark: { scheme: 'dark', color: dark, status: darkStatus },
 };
 
-// The static light set, for files not yet moved to useTheme(). Removed once none are left.
-export const color = themes.light.color;
-export const status = themes.light.status;
-
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 
 // Circles are not here: use width / 2.
@@ -102,7 +98,6 @@ export const radius = {
   thumb: 10, // dish thumbnails
   ctl: 14, // buttons, inputs, steppers, banners
   card: 20, // cards, tab bar, sheets
-  sm: 8, md: 14, lg: 20, pill: 14, // old names, removed with the static colours
 } as const;
 
 export const type = {
@@ -139,7 +134,6 @@ export const shadow = {
     shadowOpacity: 0.14,
     shadowRadius: 12,
   },
-  card: { elevation: 0 },
 } as const;
 
 export * from './layout';
