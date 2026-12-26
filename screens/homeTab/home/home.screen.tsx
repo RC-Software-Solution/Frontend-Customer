@@ -1,11 +1,12 @@
 import { View, TouchableOpacity, ScrollView, Alert, AppState } from 'react-native';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { setMenu } from '@/store/menuSlice';
 import { RootState } from '@/store';
 import { menuService, useAuth } from '@/services';
+import { useScreenFocusEffect } from '@/services/hooks/useScreenFocusEffect';
 import { MealType, MEAL_TYPES, buildTabs, formatClock, longDate, nextTransitionMs } from '@/services/menu/todayMenu';
 import { useScreenPadding, StatusBarScrim } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/AppText';
@@ -66,7 +67,7 @@ const HomeScreen = () => {
   }, [isAuthenticated, dispatch]);
 
   // Refresh when this screen is focused (also runs on first mount)
-  useFocusEffect(
+  useScreenFocusEffect(
     useCallback(() => {
       loadMenuData();
     }, [loadMenuData])

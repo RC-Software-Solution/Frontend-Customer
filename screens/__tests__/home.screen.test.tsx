@@ -24,13 +24,7 @@ jest.mock('@/services/instances', () => ({
   orderService: {},
   menuService: { getTodaysMenu: jest.fn() },
 }));
-jest.mock('expo-router', () => {
-  const React = require('react');
-  return {
-    router: { push: jest.fn(), replace: jest.fn() },
-    useFocusEffect: (cb: () => void) => React.useEffect(cb, [cb]),
-  };
-});
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() }, useIsFocused: () => true }));
 
 const auth = authService as jest.Mocked<typeof authService>;
 const menuSvc = menuService as jest.Mocked<typeof menuService>;
