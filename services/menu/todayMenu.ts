@@ -40,6 +40,15 @@ export const formatClock = (time: string): string => {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
 };
 
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** '2026-12-26' -> 'Saturday · 26 December' (the server's date, whatever the phone's timezone) */
+export const longDate = (date: string): string => {
+  const d = new Date(`${date}T00:00:00Z`);
+  return `${DAYS[d.getUTCDay()]} · ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+};
+
 const label = (meal: MealType) => meal.charAt(0).toUpperCase() + meal.slice(1);
 
 export function buildTabs(menu: TodayMenu): Record<MealType, TabView> {

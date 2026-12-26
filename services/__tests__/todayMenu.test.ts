@@ -1,4 +1,4 @@
-import { buildTabs, nextTransitionMs, formatClock, colomboToday } from '../menu/todayMenu';
+import { buildTabs, nextTransitionMs, formatClock, colomboToday, longDate } from '../menu/todayMenu';
 import { TodayMenu, TodaySession } from '../types/api.types';
 
 const food = (id: number, meal_type: 'veg' | 'non-veg' | 'other', name = `Food ${id}`) =>
@@ -110,4 +110,9 @@ describe('colomboToday', () => {
     expect(colomboToday(new Date('2026-10-10T18:29:59Z'))).toBe('2026-10-10');
     expect(colomboToday(new Date('2026-10-10T18:30:00Z'))).toBe('2026-10-11');
   });
+});
+
+it('longDate names the day of the given date, whatever the phone timezone', () => {
+  expect(longDate('2026-12-26')).toBe('Saturday · 26 December');
+  expect(longDate('2027-01-01')).toBe('Friday · 1 January');
 });
