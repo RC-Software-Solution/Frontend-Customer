@@ -1,14 +1,15 @@
 import * as Device from 'expo-device';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { isRunningInExpoGo } from 'expo';
 import { Platform } from 'react-native';
 
 // expo-notifications throws on *import* in Expo Go (Android, SDK 53+), which
 // would break every screen that imports this file. Load it lazily instead.
 async function loadNotifications() {
-  // Skip the import in Expo Go: it logs a red error even when caught.
-  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return null;
+  // Skip the import in Expo Go: it logs a red error even when caught. (Not Constants.executionEnvironment:
+  // since SDK 58 that says "bare" in Expo Go on Android.)
+  if (isRunningInExpoGo()) return null;
   try {
-    const Notifications = await import('expo-notifications');
+    const Notifications = require('expo-notifications') as typeof import('expo-notifications'); // as lazy as import(), which Jest cannot run
     // Show notifications while the app is foregrounded; without this they arrive
     // silently and only appear in the tray after the app is backgrounded.
     Notifications.setNotificationHandler({
@@ -43,20 +44,21 @@ export async function getFcmToken(): Promise<string | null> {
   const Notifications = await loadNotifications();
   if (!Notifications) return null;
 
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', {
-      name: 'Default',
-      importance: Notifications.AndroidImportance.MAX,
-    });
-  }
-
-  const existing = await Notifications.getPermissionsAsync();
-  const granted =
-    existing.status === 'granted' ||
-    (await Notifications.requestPermissionsAsync()).status === 'granted';
-  if (!granted) return null;
-
+  // Signing in waits for this, so a push failure of any kind means no token, never an error
   try {
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('default', {
+        name: 'Default',
+        importance: Notifications.AndroidImportance.MAX,
+      });
+    }
+
+    const existing = await Notifications.getPermissionsAsync();
+    const granted =
+      existing.status === 'granted' ||
+      (await Notifications.requestPermissionsAsync()).status === 'granted';
+    if (!granted) return null;
+
     const { data } = await Notifications.getDevicePushTokenAsync();
     return typeof data === 'string' ? data : null;
   } catch (error) {
