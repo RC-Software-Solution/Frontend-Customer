@@ -1,4 +1,4 @@
-import { color, status } from '@/theme';
+import { Colors, themes } from '@/theme';
 
 const channel = (c: number) => {
   const s = c / 255;
@@ -16,30 +16,47 @@ const contrast = (a: string, b: string) => {
 
 const AA = 4.5;
 
-const textPairs: [string, string, string][] = [
-  ['onBrand on brand fill', color.onBrand, color.brand],
-  ['brandStrong on surface', color.brandStrong, color.surface],
-  ['brandStrong on page bg', color.brandStrong, color.bg],
-  ['brandStrong on brandSoft', color.brandStrong, color.brandSoft],
-  ['ink on surface', color.ink, color.surface],
-  ['muted on surface', color.muted, color.surface],
-  ['muted on page bg', color.muted, color.bg],
-  ['muted on field', color.muted, color.field],
-  ['subtle on surface', color.subtle, color.surface],
-  ['subtle on page bg', color.subtle, color.bg],
-  ['subtle on field (placeholders)', color.subtle, color.field],
-  ['danger on surface', color.danger, color.surface],
-  ['white label on danger fill', color.brandInk, color.danger],
+const textPairs: [keyof Colors, keyof Colors][] = [
+  ['onBrand', 'brand'],
+  ['brandStrong', 'surface'],
+  ['brandStrong', 'bg'],
+  ['brandStrong', 'brandSoft'],
+  ['onChip', 'chip'],
+  ['ink', 'surface'],
+  ['ink', 'bg'],
+  ['ink', 'field'],
+  ['ink', 'brandSoft'],
+  ['ink', 'unreadBg'],
+  ['onInk', 'ink'],
+  ['muted', 'surface'],
+  ['muted', 'bg'],
+  ['muted', 'field'],
+  ['muted', 'unreadBg'],
+  ['subtle', 'surface'],
+  ['subtle', 'bg'],
+  ['subtle', 'field'],
+  ['danger', 'surface'],
+  ['danger', 'bg'],
+  ['onDanger', 'danger'],
+  ['onTotalCard', 'totalCard'],
+  ['totalCardSub', 'totalCard'],
+  ['noteFg', 'noteBg'],
 ];
 
-test.each(textPairs)('%s meets WCAG AA', (_name, fg, bg) => {
-  expect(contrast(fg, bg)).toBeGreaterThanOrEqual(AA);
+describe.each(Object.values(themes))('$scheme', ({ color, status }) => {
+  test.each(textPairs)('%s on %s meets WCAG AA', (fg, bg) => {
+    expect(contrast(color[fg], color[bg])).toBeGreaterThanOrEqual(AA);
+  });
+
+  test.each(Object.entries(status))('status chip "%s" meets WCAG AA', (_name, { fg, bg }) => {
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(AA);
+  });
+
+  test.each(['surface', 'bg'] as const)('the input border stands out from %s (3:1)', (ground) => {
+    expect(contrast(color.fieldBorder, color[ground])).toBeGreaterThanOrEqual(3);
+  });
 });
 
-test.each(Object.entries(status))('status chip "%s" meets WCAG AA', (_name, { fg, bg }) => {
-  expect(contrast(fg, bg)).toBeGreaterThanOrEqual(AA);
-});
-
-test('the brand fill is never used as text colour (it cannot pass)', () => {
-  expect(contrast(color.brand, color.surface)).toBeLessThan(AA);
+test('the brand fill is never used as text on a light ground (it cannot pass)', () => {
+  expect(contrast(themes.light.color.brand, themes.light.color.surface)).toBeLessThan(AA);
 });
