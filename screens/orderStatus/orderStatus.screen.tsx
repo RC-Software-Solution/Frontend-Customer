@@ -1,4 +1,4 @@
-import { View, FlatList, StyleSheet, TouchableOpacity, Alert, Modal, ScrollView } from 'react-native';
+import { View, FlatList, TouchableOpacity, Alert, Modal, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { useState, useEffect, useRef } from 'react';
@@ -16,11 +16,16 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState, StaleNotice } from '@/components/ui/ErrorState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
-import { color, radius, space } from '@/theme';
+import { ScreenTitle } from '@/components/ui/ScreenTitle';
+import { Stepper } from '@/components/ui/Stepper';
+import { radius, space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 const STATUS_NOTE: Record<string, string> = { preparing: "Being prepared, so it can't be changed now", delivering: 'Arriving soon' };
 
 const OrderStatus: React.FC = () => {
+  const { color } = useTheme();
+  const styles = useStyles();
   const padding = useScreenPadding({ tabBar: true, gutters: false });
   const { user, isAuthenticated } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -193,22 +198,22 @@ const OrderStatus: React.FC = () => {
     <Card style={{ marginHorizontal: space.md }}>
       <View style={styles.cardTop}>
         <View style={styles.cardTitle}>
-          <AppText variant="body" weight="bold">{item.meal_time.charAt(0).toUpperCase() + item.meal_time.slice(1)}</AppText>
-          <AppText variant="micro" tone="muted" numberOfLines={1}>{item.order_id}</AppText>
+          <AppText variant="control" weight="bold">{item.meal_time.charAt(0).toUpperCase() + item.meal_time.slice(1)}</AppText>
+          <AppText variant="secondary" tone="muted" numberOfLines={1}>{item.order_id}</AppText>
         </View>
         <StatusChip value={item.status} />
       </View>
       {item.items.map((food, index: number) => (
         <View key={index} style={styles.itemLine}>
-          <AppText variant="caption" style={styles.itemName}>{food.food_name} x {food.quantity}</AppText>
-          <AppText variant="caption" tone="muted">{food.meal_type}</AppText>
+          <AppText style={styles.itemName}>{food.food_name} x {food.quantity}</AppText>
+          <AppText variant="secondary" tone="muted">{food.meal_type}</AppText>
         </View>
       ))}
       <View style={styles.separator} />
       <View style={styles.footer}>
         <View>
-          <AppText variant="caption" tone="muted">Total</AppText>
-          <AppText variant="h2" weight="bold">Rs. {item.total_price.toFixed(2)}</AppText>
+          <AppText variant="secondary" tone="muted">Total</AppText>
+          <AppText variant="price" weight="bold">Rs. {item.total_price.toFixed(2)}</AppText>
         </View>
         {item.status === 'pending' ? (
           <View style={styles.actionsRow}>
@@ -224,7 +229,7 @@ const OrderStatus: React.FC = () => {
             />
           </View>
         ) : STATUS_NOTE[item.status] ? (
-          <AppText variant="micro" tone="muted" style={{ maxWidth: 150, textAlign: 'right' }}>{STATUS_NOTE[item.status]}</AppText>
+          <AppText variant="secondary" tone="muted" style={{ maxWidth: 170, textAlign: 'right' }}>{STATUS_NOTE[item.status]}</AppText>
         ) : null}
       </View>
     </Card>
@@ -232,26 +237,19 @@ const OrderStatus: React.FC = () => {
 
   return (
     <View style={[styles.container, { paddingTop: padding.paddingTop }]}>
-      <View style={{ alignItems: 'flex-start', marginTop: 0, marginHorizontal: space.md }}>
-        <AppText variant="h1" weight="bold">RC Caterings</AppText>
-      </View>
-      <View style={styles.titleRow}>
-        <AppText variant="h2" weight="bold">My Orders</AppText>
-        <TouchableOpacity
-          style={styles.historyLink}
-          onPress={() => router.push('/(routes)/order-history' as never)}
-          accessibilityRole="button"
-          accessibilityLabel="Order history"
-        >
-          <AppText variant="caption" weight="bold" tone="brand">Order history</AppText>
-          <Ionicons name="chevron-forward" size={18} color={color.brandStrong} />
-        </TouchableOpacity>
-      </View>
+      <ScreenTitle eyebrow="RC Caterings" title="My Orders" />
+      <TouchableOpacity
+        style={styles.historyLink}
+        onPress={() => router.push('/(routes)/order-history' as never)}
+        accessibilityRole="button"
+        accessibilityLabel="Order history"
+      >
+        <AppText weight="bold" tone="brand">Order history</AppText>
+        <Ionicons name="chevron-forward" size={18} color={color.brandStrong} />
+      </TouchableOpacity>
 
       {loading ? (
-        <View style={{ marginTop: space.md }}>
-          <CardSkeleton count={2} />
-        </View>
+        <CardSkeleton count={2} />
       ) : error && orders.length === 0 ? (
         <View style={styles.centered}>
           <ErrorState title="Couldn't load your orders" error={error} onRetry={retry} />
@@ -269,7 +267,7 @@ const OrderStatus: React.FC = () => {
       ) : (
         <FlatList
           testID="orders-list"
-          style={{ flex: 1, marginTop: space.md }}
+          style={{ flex: 1 }}
           data={orders}
           keyExtractor={(item) => item.order_id}
           renderItem={renderItem}
@@ -297,7 +295,7 @@ const OrderStatus: React.FC = () => {
       <Modal visible={editVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            <AppText variant="h2" weight="bold" style={{ marginBottom: space.sm }}>Edit Order</AppText>
+            <AppText variant="cardLabel" weight="bold" style={{ marginBottom: space.sm }}>Edit Order</AppText>
             <ScrollView style={{ flexShrink: 1 }}>
               {editItems.map((it) => (
                 <View key={it.food_item_id} style={styles.editItemRow}>
@@ -306,23 +304,12 @@ const OrderStatus: React.FC = () => {
                     <AppText variant="caption" tone="muted" numberOfLines={1}>{it.meal_type}</AppText>
                   </View>
                   <View style={styles.qtyControls}>
-                    <TouchableOpacity
-                      style={[styles.iconButton, { backgroundColor: color.field }]}
-                      onPress={() => decrementItem(it.food_item_id)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Decrease quantity of ${it.name}`}
-                    >
-                      <Ionicons name="remove" size={24} color={color.ink} />
-                    </TouchableOpacity>
-                    <AppText variant="body" weight="bold" style={styles.qtyVal}>{it.quantity}</AppText>
-                    <TouchableOpacity
-                      style={[styles.iconButton, { backgroundColor: color.brand }]}
-                      onPress={() => incrementItem(it.food_item_id)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Increase quantity of ${it.name}`}
-                    >
-                      <Ionicons name="add" size={24} color={color.onBrand} />
-                    </TouchableOpacity>
+                    <Stepper
+                      name={it.name}
+                      quantity={it.quantity}
+                      onDecrease={() => decrementItem(it.food_item_id)}
+                      onIncrease={() => incrementItem(it.food_item_id)}
+                    />
                     <TouchableOpacity
                       style={styles.iconButton}
                       onPress={() => removeItem(it.food_item_id)}
@@ -370,41 +357,39 @@ const OrderStatus: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
   container: { flex: 1, backgroundColor: color.bg },
-  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.sm + space.xs, marginHorizontal: space.md },
-  historyLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 48, paddingHorizontal: space.xs },
+  historyLink: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', minHeight: 48, gap: 2, marginTop: -space.sm, marginBottom: space.sm, paddingHorizontal: space.md + space.xs },
 
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.sm },
   cardTitle: { flex: 1 },
-  itemLine: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm, marginTop: space.sm + 2 },
+  itemLine: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm, marginTop: space.sm },
   itemName: { flex: 1 },
   separator: { height: 1, backgroundColor: color.border, marginVertical: space.sm + space.xs },
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   actionsRow: { flexDirection: 'row', gap: space.sm },
-  actionButton: { paddingHorizontal: space.md },
+  actionButton: { minHeight: 48, paddingHorizontal: space.md },
   // Modal styles
   modalOverlay: { flex: 1, backgroundColor: color.scrim, justifyContent: 'center', alignItems: 'center' },
   modalContainer: {
     backgroundColor: color.surface,
-    width: '90%',
+    width: '92%',
     maxHeight: '85%',
-    borderRadius: radius.lg,
+    borderRadius: radius.card,
     padding: space.md,
   },
-  editItemRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm, paddingVertical: space.xs, borderBottomWidth: 1, borderColor: color.border },
+  editItemRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, borderBottomWidth: 1, borderColor: color.border },
   rowText: { flex: 1 },
   qtyControls: { flexDirection: 'row', alignItems: 'center' },
-  qtyVal: { minWidth: 32, textAlign: 'center' },
-  iconButton: { width: 48, height: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  iconButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   addButton: { minHeight: 48, paddingHorizontal: space.sm, alignItems: 'center', justifyContent: 'center' },
   modalActions: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
-  modalBtn: { flex: 1 },
+  modalBtn: { flex: 1, paddingHorizontal: space.sm },
   centered: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-});
+}));
 
 export default OrderStatus;
