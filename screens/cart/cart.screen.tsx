@@ -197,25 +197,29 @@ const handleConfirmOrder = async () => {
           <Card style={styles.item}>
             <Image source={item.image} style={styles.image} />
             <View style={styles.details}>
-              <AppText weight="bold" numberOfLines={2}>{item.name}</AppText>
-              <AppText variant="secondary" tone="muted" numberOfLines={1} style={styles.price}>Rs. {item.price.toFixed(2)} each</AppText>
-              <Stepper
-                name={item.name}
-                quantity={item.quantity}
-                onDecrease={() => handleLocalQuantityUpdate(item.id, 'decrease')}
-                onIncrease={() => handleLocalQuantityUpdate(item.id, 'increase')}
-              />
-            </View>
-            <View style={styles.right}>
-              <TouchableOpacity
-                onPress={() => handleLocalRemoveItem(item.id)}
-                style={styles.trash}
-                accessibilityRole="button"
-                accessibilityLabel={`Remove ${item.name}`}
-              >
-                <Ionicons name="trash-outline" size={20} color={color.muted} />
-              </TouchableOpacity>
-              <AppText variant="price" weight="bold" numberOfLines={1} style={styles.lineTotal}>Rs. {(item.price * item.quantity).toFixed(2)}</AppText>
+              <View style={styles.itemTop}>
+                <View style={styles.details}>
+                  <AppText weight="bold" numberOfLines={2}>{item.name}</AppText>
+                  <AppText variant="secondary" tone="muted" style={styles.price}>Rs. {item.price.toFixed(2)} each</AppText>
+                </View>
+                <TouchableOpacity
+                  onPress={() => handleLocalRemoveItem(item.id)}
+                  style={styles.trash}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove ${item.name}`}
+                >
+                  <Ionicons name="trash-outline" size={20} color={color.muted} />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.itemBottom}>
+                <Stepper
+                  name={item.name}
+                  quantity={item.quantity}
+                  onDecrease={() => handleLocalQuantityUpdate(item.id, 'decrease')}
+                  onIncrease={() => handleLocalQuantityUpdate(item.id, 'increase')}
+                />
+                <AppText variant="price" weight="bold" style={styles.lineTotal}>Rs. {(item.price * item.quantity).toFixed(2)}</AppText>
+              </View>
             </View>
           </Card>
         )}
@@ -274,12 +278,14 @@ const useStyles = makeStyles(({ color }) => ({
   list: { paddingHorizontal: space.md, paddingBottom: space.md },
   item: { flexDirection: 'row', gap: space.sm + space.xs, padding: space.sm + space.xs },
   image: { width: 60, height: 60, borderRadius: radius.thumb, backgroundColor: color.field },
-  details: { flex: 1, alignItems: 'flex-start' },
+  details: { flex: 1 },
+  itemTop: { flexDirection: 'row' },
+  // wraps so the total drops below the stepper instead of covering its + on a narrow phone
+  itemBottom: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   price: { marginTop: 2, marginBottom: space.sm },
-  right: { alignItems: 'flex-end', justifyContent: 'space-between' },
   // pulled into the card's padding: the icon lines up with the total, the 48 target stays
   trash: { width: 48, height: 48, marginTop: -space.sm - space.xs, marginRight: -space.sm - space.xs, alignItems: 'center', justifyContent: 'center' },
-  lineTotal: { marginBottom: space.sm + space.xs },
+  lineTotal: { marginLeft: 'auto' },
   deliveryRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm + space.xs, padding: space.sm + space.xs },
   profileButton: { minHeight: 48, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
   sheet: {

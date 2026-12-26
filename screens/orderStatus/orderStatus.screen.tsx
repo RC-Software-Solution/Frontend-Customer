@@ -1,4 +1,4 @@
-import { View, FlatList, TouchableOpacity, Alert, Modal, ScrollView } from 'react-native';
+import { View, FlatList, TouchableOpacity, Alert, Modal, ScrollView, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { useState, useEffect, useRef } from 'react';
@@ -25,6 +25,7 @@ const STATUS_NOTE: Record<string, string> = { preparing: "Being prepared, so it 
 
 const OrderStatus: React.FC = () => {
   const { color } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const styles = useStyles();
   const padding = useScreenPadding({ tabBar: true, gutters: false });
   const { user, isAuthenticated } = useAuth();
@@ -299,8 +300,8 @@ const OrderStatus: React.FC = () => {
             <ScrollView style={{ flexShrink: 1 }}>
               {editItems.map((it) => (
                 <View key={it.food_item_id} style={styles.editItemRow}>
-                  <View style={styles.rowText}>
-                    <AppText variant="body" weight="bold" numberOfLines={1}>{it.name}</AppText>
+                  <View style={[styles.rowText, { flexBasis: 84 * fontScale, minWidth: 84 * fontScale }]}>
+                    <AppText variant="body" weight="bold" numberOfLines={2}>{it.name}</AppText>
                     <AppText variant="caption" tone="muted" numberOfLines={1}>{it.meal_type}</AppText>
                   </View>
                   <View style={styles.qtyControls}>
@@ -321,18 +322,16 @@ const OrderStatus: React.FC = () => {
                   </View>
                 </View>
               ))}
-            </ScrollView>
 
-            {/* Add new items */}
-            <AppText variant="body" weight="bold" style={{ marginTop: space.sm, marginBottom: space.xs }}>Add Items</AppText>
-            <ScrollView style={{ flexShrink: 1 }}>
+              {/* Add new items. In the same scroll area: two of them squeeze each other on a small screen */}
+              <AppText variant="body" weight="bold" style={{ marginTop: space.sm, marginBottom: space.xs }}>Add Items</AppText>
               {availableSessionItems
                 .filter((c) => !editItems.some((e) => e.food_item_id === c.food_item_id))
                 .map((c) => (
                   <View key={c.food_item_id} style={styles.editItemRow}>
-                    <View style={styles.rowText}>
-                      <AppText variant="body" weight="bold" numberOfLines={1}>{c.name}</AppText>
-                      <AppText variant="caption" tone="muted" numberOfLines={1}>{c.meal_type} · Rs. {c.price.toFixed(2)}</AppText>
+                    <View style={[styles.rowText, { flexBasis: 84 * fontScale, minWidth: 84 * fontScale }]}>
+                      <AppText variant="body" weight="bold" numberOfLines={2}>{c.name}</AppText>
+                      <AppText variant="caption" tone="muted">{c.meal_type} · Rs. {c.price.toFixed(2)}</AppText>
                     </View>
                     <TouchableOpacity
                       style={styles.addButton}
@@ -379,11 +378,12 @@ const useStyles = makeStyles(({ color }) => ({
     borderRadius: radius.card,
     padding: space.md,
   },
-  editItemRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, borderBottomWidth: 1, borderColor: color.border },
-  rowText: { flex: 1 },
-  qtyControls: { flexDirection: 'row', alignItems: 'center' },
+  // the basis (set where it is used) is the width a dish name needs; with less room the controls drop below it
+  editItemRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, borderBottomWidth: 1, borderColor: color.border },
+  rowText: { flexGrow: 1, flexShrink: 1 },
+  qtyControls: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center' },
   iconButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  addButton: { minHeight: 48, paddingHorizontal: space.sm, alignItems: 'center', justifyContent: 'center' },
+  addButton: { marginLeft: 'auto', minHeight: 48, paddingHorizontal: space.sm, alignItems: 'center', justifyContent: 'center' },
   modalActions: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
   modalBtn: { flex: 1, paddingHorizontal: space.sm },
   centered: {
