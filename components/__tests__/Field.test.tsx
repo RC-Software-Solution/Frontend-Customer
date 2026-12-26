@@ -2,18 +2,20 @@ import React from 'react';
 import { StyleSheet, TextInputInstance } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Field } from '../ui/Field';
-import { color } from '@/theme';
+import { themes } from '@/theme';
+
+const { color } = themes.light;
 
 const border = () => StyleSheet.flatten(screen.getByPlaceholderText('Email').props.style).borderColor;
 
-test('border is transparent, brand on focus, transparent again on blur', async () => {
+test('border is the field edge, brand on focus, the field edge again on blur', async () => {
   await render(<Field placeholder="Email" />);
   const input = screen.getByPlaceholderText('Email');
-  expect(border()).toBe('transparent');
+  expect(border()).toBe(color.fieldBorder);
   await fireEvent(input, 'focus');
   expect(border()).toBe(color.brandStrong);
   await fireEvent(input, 'blur');
-  expect(border()).toBe('transparent');
+  expect(border()).toBe(color.fieldBorder);
 });
 
 test('error border wins over focus', async () => {
@@ -43,15 +45,12 @@ test('password toggle flips its label and is a 48dp target', async () => {
   expect(screen.getByLabelText('Hide password')).toBeTruthy();
 });
 
-test('background is color.field unfocused and color.surface focused', async () => {
+test('the focus ring grows outward: the border width, and so the text, stays put', async () => {
   await render(<Field placeholder="Email" />);
-  const input = screen.getByPlaceholderText('Email');
-  const bg = () => StyleSheet.flatten(screen.getByPlaceholderText('Email').props.style).backgroundColor;
-  expect(bg()).toBe(color.field);
-  await fireEvent(input, 'focus');
-  expect(bg()).toBe(color.surface);
-  await fireEvent(input, 'blur');
-  expect(bg()).toBe(color.field);
+  const style = () => StyleSheet.flatten(screen.getByPlaceholderText('Email').props.style);
+  expect(style()).toMatchObject({ borderWidth: 1, backgroundColor: color.surface });
+  await fireEvent(screen.getByPlaceholderText('Email'), 'focus');
+  expect(style()).toMatchObject({ borderWidth: 1, outlineWidth: 1, outlineColor: color.brandStrong });
 });
 
 test('a ref passed to Field reaches the TextInput', async () => {

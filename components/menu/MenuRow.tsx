@@ -1,12 +1,13 @@
 import React from 'react';
-import { View, Image, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, Image, TouchableOpacity } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { removeItem, updateQuantity } from '@/store/cartSlice';
 import { FoodItem } from '@/services/types/api.types';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
-import { color, radius, space } from '@/theme';
+import { Stepper } from '@/components/ui/Stepper';
+import { radius, space } from '@/theme';
+import { makeStyles } from '@/theme/ThemeProvider';
 
 type Props = {
   item: FoodItem;
@@ -18,6 +19,7 @@ type Props = {
 };
 
 const MenuRow = ({ item, quantity, disabled, onAdd }: Props) => {
+  const styles = useStyles();
   const dispatch = useDispatch();
   const id = String(item.id); // the cart id the Menu screen gives this dish
 
@@ -37,46 +39,32 @@ const MenuRow = ({ item, quantity, disabled, onAdd }: Props) => {
         <AppText variant="body" weight="bold">
           {item.name}
         </AppText>
-        <AppText variant="caption" tone="muted" numberOfLines={2} style={{ marginTop: 2 }}>
+        <AppText variant="secondary" tone="muted" numberOfLines={1} style={{ marginTop: 2 }}>
           {item.description}
         </AppText>
-        <AppText variant="caption" weight="bold" style={{ marginTop: space.xs }}>
+        <AppText variant="price" weight="bold" numberOfLines={1} style={{ marginTop: space.xs }}>
           Rs. {parseFloat(item.price).toFixed(2)}
         </AppText>
       </View>
 
       {quantity > 0 && !disabled ? (
-        <View style={styles.stepperRow}>
-          <TouchableOpacity
-            onPress={decrease}
-            style={[styles.stepper, { backgroundColor: color.field }]}
-            accessibilityRole="button"
-            accessibilityLabel={`Decrease quantity of ${item.name}`}
-          >
-            <Ionicons name="remove" size={22} color={color.ink} />
-          </TouchableOpacity>
-          <AppText variant="body" weight="bold" style={styles.quantity}>
-            {quantity}
-          </AppText>
-          <TouchableOpacity
-            onPress={() => dispatch(updateQuantity({ id, type: 'increase' }))}
-            style={[styles.stepper, { backgroundColor: color.brand }]}
-            accessibilityRole="button"
-            accessibilityLabel={`Increase quantity of ${item.name}`}
-          >
-            <Ionicons name="add" size={22} color={color.onBrand} />
-          </TouchableOpacity>
-        </View>
+        <Stepper
+          filled
+          name={item.name}
+          quantity={quantity}
+          onDecrease={decrease}
+          onIncrease={() => dispatch(updateQuantity({ id, type: 'increase' }))}
+        />
       ) : (
         <TouchableOpacity
           onPress={() => onAdd(item)}
           disabled={disabled}
-          style={[styles.add, { backgroundColor: disabled ? color.field : color.brand }]}
+          style={[styles.add, disabled && styles.addDisabled]}
           accessibilityRole="button"
           accessibilityLabel={`Add ${item.name}`}
           accessibilityState={{ disabled }}
         >
-          <AppText variant="caption" weight="bold" tone={disabled ? 'subtle' : 'onBrand'}>
+          <AppText variant="caption" weight="bold" tone={disabled ? 'subtle' : 'brand'}>
             Add
           </AppText>
         </TouchableOpacity>
@@ -85,14 +73,12 @@ const MenuRow = ({ item, quantity, disabled, onAdd }: Props) => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm + space.xs, padding: space.sm + space.xs },
-  thumb: { width: 72, height: 72, borderRadius: radius.md, backgroundColor: color.field },
+  thumb: { width: 60, height: 60, borderRadius: radius.thumb, backgroundColor: color.field },
   info: { flexGrow: 1, flexShrink: 1, justifyContent: 'center' },
-  add: { minHeight: 48, minWidth: 72, paddingHorizontal: space.md, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  stepperRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  stepper: { width: 48, height: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  quantity: { minWidth: 20, textAlign: 'center' },
-});
+  add: { minHeight: 48, minWidth: 68, paddingHorizontal: space.md, borderRadius: radius.ctl, borderWidth: 1.5, borderColor: color.brandStrong, alignItems: 'center', justifyContent: 'center' },
+  addDisabled: { borderColor: 'transparent', backgroundColor: color.field },
+}));
 
 export default React.memo(MenuRow);

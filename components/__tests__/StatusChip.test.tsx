@@ -2,7 +2,9 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import { StatusChip } from '../ui/StatusChip';
-import { status } from '@/theme';
+import { themes } from '@/theme';
+
+const { status } = themes.light;
 
 test.each([
   ['pending', 'Pending'],

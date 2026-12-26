@@ -4,7 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardForm } from '@/components/ui/KeyboardForm';
 import { AppText } from '@/components/ui/AppText';
-import { color, radius, space, status } from '@/theme';
+import { radius, space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 /**
  * The look shared by the sign-in family of screens: a 16:9 food photo with a scrim and the
@@ -26,6 +27,8 @@ export function AuthLayout({
   onBack?: () => void;
   children: ReactNode;
 }) {
+  const { color } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <KeyboardForm>
@@ -78,13 +81,15 @@ export function AuthLayout({
 
 /** Account-status and connection problems that do not belong to one field. */
 export function AuthBanner({ message }: { message: string }) {
+  const { color } = useTheme();
+  const styles = useStyles();
   return (
     <View accessible accessibilityRole="alert" style={styles.banner}>
-      <Ionicons name="alert-circle-outline" size={22} color={status.delivery_failed.fg} />
+      <Ionicons name="alert-circle-outline" size={22} color={color.noteFg} />
       <AppText
         variant="caption"
         weight="bold"
-        style={{ color: status.delivery_failed.fg, flex: 1, marginLeft: space.sm }}
+        style={{ color: color.noteFg, flex: 1, marginLeft: space.sm }}
       >
         {message}
       </AppText>
@@ -102,6 +107,7 @@ export function AuthFooterLink({
   action: string;
   onPress: () => void;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.footer}>
       <AppText variant="caption" tone="muted">
@@ -121,7 +127,7 @@ export function AuthFooterLink({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
   hero: { width: '100%', aspectRatio: 16 / 9 },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: color.scrim },
   heroText: { position: 'absolute', left: space.md, bottom: space.xl },
@@ -130,19 +136,19 @@ const styles = StyleSheet.create({
     left: space.md,
     width: 48,
     height: 48,
-    borderRadius: radius.pill,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: color.scrim,
   },
   sheet: {
     flexGrow: 1,
-    backgroundColor: color.surface,
+    backgroundColor: color.bg,
     paddingHorizontal: space.md,
     paddingTop: space.lg,
     marginTop: -space.lg,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
   },
   eyebrow: { textAlign: 'left', marginBottom: space.xs },
   title: { textAlign: 'left', marginBottom: space.xs },
@@ -150,11 +156,11 @@ const styles = StyleSheet.create({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: status.delivery_failed.bg,
-    borderRadius: radius.md,
+    backgroundColor: color.noteBg,
+    borderRadius: radius.ctl,
     padding: space.md,
     marginBottom: space.md,
   },
   footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: space.md },
   footerAction: { minHeight: 48, paddingHorizontal: space.sm, alignItems: 'center', justifyContent: 'center' },
-});
+}));

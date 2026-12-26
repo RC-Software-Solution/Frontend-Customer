@@ -1,7 +1,7 @@
-import { StyleSheet } from "react-native";
-import { color, radius, space } from "@/theme";
+import { radius, space } from "@/theme";
+import { makeStyles } from "@/theme/ThemeProvider";
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
     firstContainer: {
         alignItems: "center",
         flex: 1,
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
         maxWidth: 360,
         paddingVertical: space.md,
         minHeight: 56,
-        borderRadius: radius.pill,
+        borderRadius: radius.ctl,
         justifyContent: 'center',  // Centers vertically
         alignItems: 'center',
        position: "absolute",
@@ -63,8 +63,6 @@ const styles = StyleSheet.create({
         bottom: 0,
         backgroundColor: color.scrim,
     }
+}))
 
-
-})
-
-export default styles
+export default useStyles

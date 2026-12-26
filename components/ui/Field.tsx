@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { TextInput, TextInputInstance, TextInputProps, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AppText } from './AppText';
-import { color, radius, space, type } from '@/theme';
+import { AppText, families } from './AppText';
+import { radius, space, type } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 
 const TOGGLE_SIZE = 48;
 
@@ -14,13 +15,14 @@ type FieldProps = TextInputProps & {
 };
 
 export function Field({ label, error, secure = false, style, onFocus, onBlur, ...rest }: FieldProps) {
+  const { color } = useTheme();
   const [revealed, setRevealed] = useState(false);
   const [focused, setFocused] = useState(false);
 
   return (
     <View style={{ marginBottom: space.md }}>
       {label ? (
-        <AppText variant="caption" tone="muted" weight="semibold" style={{ marginBottom: space.xs }}>
+        <AppText variant="caption" weight="bold" style={{ marginBottom: space.xs + 2 }}>
           {label}
         </AppText>
       ) : null}
@@ -31,15 +33,18 @@ export function Field({ label, error, secure = false, style, onFocus, onBlur, ..
         <TextInput
           style={[
             {
-              backgroundColor: focused ? color.surface : color.field,
-              borderRadius: radius.md,
+              backgroundColor: color.surface,
+              borderRadius: radius.ctl,
               paddingHorizontal: space.md,
               paddingRight: secure ? TOGGLE_SIZE : space.md,
               minHeight: 52,
-              fontSize: type.body,
+              fontFamily: families.regular,
+              fontSize: type.control,
               color: color.ink,
-              borderWidth: 2,
-              borderColor: error ? color.danger : focused ? color.brandStrong : 'transparent',
+              borderWidth: 1,
+              borderColor: error ? color.danger : focused ? color.brandStrong : color.fieldBorder,
+              // the focus or error ring thickens outward, so the text does not move
+              ...(error || focused ? { outlineWidth: 1, outlineStyle: 'solid', outlineColor: error ? color.danger : color.brandStrong } : null),
             },
             style,
           ]}

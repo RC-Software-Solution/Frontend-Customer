@@ -3,7 +3,9 @@ import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import TabBarButton from '../tabBarButton/tabBarButton';
 import { ThemeProvider, DefaultTheme } from 'expo-router/react-navigation';
-import { color } from '@/theme';
+import { themes } from '@/theme';
+
+const { color } = themes.light;
 
 // PlatformPressable reads the navigation theme.
 const renderBtn = (ui: React.ReactElement) => render(<ThemeProvider value={DefaultTheme}>{ui}</ThemeProvider>);
@@ -50,9 +52,9 @@ test('no badge, and a plain label, when the count is 0', async () => {
   expect(screen.queryByLabelText(/unread/, hidden)).toBeNull();
 });
 
-test('label colour: onBrand when focused, muted otherwise', async () => {
+test('label colour: onChip when focused, muted otherwise', async () => {
   const { unmount } = await renderBtn(<TabBarButton {...base} isFocused />);
-  expect(StyleSheet.flatten(screen.getByText('Home').props.style).color).toBe(color.onBrand);
+  expect(StyleSheet.flatten(screen.getByText('Home').props.style).color).toBe(color.onChip);
   await unmount();
   await renderBtn(<TabBarButton {...base} isFocused={false} />);
   expect(StyleSheet.flatten(screen.getByText('Home').props.style).color).toBe(color.muted);

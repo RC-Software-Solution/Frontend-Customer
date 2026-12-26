@@ -2,7 +2,9 @@ import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AuthBanner, AuthFooterLink, AuthLayout } from '../ui/AuthLayout';
-import { color } from '@/theme';
+import { themes } from '@/theme';
+
+const { color } = themes.light;
 
 const flat = (el: any) => StyleSheet.flatten(el.props.style);
 

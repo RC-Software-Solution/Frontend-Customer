@@ -7,11 +7,13 @@ import { Field } from '@/components/ui/Field';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { validateNewPassword } from '@/services/utils/validation';
-import { color, space } from '@/theme';
+import { space } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 
 /** Change your password while signed in. Other devices are signed out by the server. */
 export function ChangePasswordModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const insets = useSafeAreaInsets();
+  const { color } = useTheme();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -49,9 +51,9 @@ export function ChangePasswordModal({ visible, onClose }: { visible: boolean; on
 
   return (
     <Modal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={close}>
-      <View style={{ flex: 1, backgroundColor: color.surface, paddingTop: insets.top + space.md }}>
+      <View style={{ flex: 1, backgroundColor: color.bg, paddingTop: insets.top + space.md }}>
         <KeyboardForm contentContainerStyle={{ paddingHorizontal: space.md, paddingBottom: insets.bottom + space.xl }}>
-          <AppText variant="h2" weight="bold" tone="brand" style={{ marginBottom: space.lg }}>
+          <AppText variant="h1" weight="bold" style={{ marginBottom: space.lg }}>
             Change Password
           </AppText>
           <Field label="Current password" secure placeholder="Your current password" value={current} onChangeText={setCurrent} error={errors.current} />

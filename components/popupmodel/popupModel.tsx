@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Modal, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Modal } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Field } from '@/components/ui/Field';
-import { color, radius, space } from '@/theme';
+import { AppButton } from '@/components/ui/AppButton';
+import { radius, space } from '@/theme';
+import { makeStyles } from '@/theme/ThemeProvider';
 
 interface ModalProps {
   visible: boolean;
@@ -25,6 +27,7 @@ const CancelModal: React.FC<ModalProps> = ({
   cancelText = "No",
   requireText,
 }) => {
+  const styles = useStyles();
   const [typed, setTyped] = useState('');
   // Start empty every time the dialog opens or closes, so a stale answer never carries over.
   useEffect(() => { setTyped(''); }, [visible]);
@@ -34,7 +37,7 @@ const CancelModal: React.FC<ModalProps> = ({
     <Modal animationType="fade" transparent={true} visible={visible} onRequestClose={onClose}>
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
-          <AppText variant="h2" weight="bold" style={styles.modalTitle}>{title}</AppText>
+          <AppText variant="cardLabel" weight="bold" style={styles.modalTitle}>{title}</AppText>
           <AppText variant="body" tone="muted" style={styles.modalText}>{message}</AppText>
 
           {requireText ? (
@@ -51,19 +54,8 @@ const CancelModal: React.FC<ModalProps> = ({
           ) : null}
 
           <View style={styles.buttonContainer}>
-            <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={onClose} accessibilityRole="button">
-              <AppText variant="body" weight="bold" tone="ink">{cancelText}</AppText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.button, styles.confirmButton, !canConfirm && styles.confirmDisabled]}
-              onPress={onConfirm}
-              disabled={!canConfirm}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !canConfirm }}
-            >
-              <AppText variant="body" weight="bold" tone="inverse">{confirmText}</AppText>
-            </TouchableOpacity>
+            <AppButton title={cancelText} variant="outline" onPress={onClose} style={styles.button} />
+            <AppButton title={confirmText} variant="dangerOutline" onPress={onConfirm} disabled={!canConfirm} style={styles.button} />
           </View>
         </View>
       </View>
@@ -71,7 +63,7 @@ const CancelModal: React.FC<ModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
   modalContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -79,10 +71,11 @@ const styles = StyleSheet.create({
     backgroundColor: color.scrim,
   },
   modalContent: {
-    width: '80%',
+    width: '88%',
+    maxWidth: 420,
     backgroundColor: color.surface,
     padding: space.lg,
-    borderRadius: radius.lg,
+    borderRadius: radius.card,
     alignItems: 'center',
   },
   modalTitle: {
@@ -98,28 +91,8 @@ const styles = StyleSheet.create({
   requireCaption: {
     marginBottom: space.xs,
   },
-  buttonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  button: {
-    flex: 1,
-    paddingVertical: space.md,
-    marginHorizontal: space.xs,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    minHeight: 48,
-  },
-  cancelButton: {
-    backgroundColor: color.field,
-  },
-  confirmButton: {
-    backgroundColor: color.danger,
-  },
-  confirmDisabled: {
-    opacity: 0.4,
-  },
-});
+  buttonContainer: { flexDirection: 'row', gap: space.sm, width: '100%' },
+  button: { flex: 1, paddingHorizontal: space.sm },
+}));
 
 export default CancelModal;

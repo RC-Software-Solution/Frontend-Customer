@@ -1,11 +1,12 @@
 import React from 'react';
-import { Linking, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Linking, StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { legalUrl, type LegalPage } from '@/services/config/legal.config';
-import { color, space } from '@/theme';
+import { space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 /** Opens a legal page in the in-app browser, or the system browser if that fails. */
 export function openLegalPage(page: LegalPage) {
@@ -23,6 +24,8 @@ const PAGES: { page: LegalPage; title: string; icon: keyof typeof Ionicons.glyph
 
 /** A card with Privacy Policy and Terms of Service rows, for the profile screen. Hidden when there is no site to link to. */
 export function LegalCard({ style }: { style?: StyleProp<ViewStyle> }) {
+  const { color } = useTheme();
+  const styles = useStyles();
   if (!legalUrl('privacy')) return null;
   return (
     <Card style={style}>
@@ -45,6 +48,7 @@ export function LegalCard({ style }: { style?: StyleProp<ViewStyle> }) {
 
 /** "By creating an account, you agree to ..." with both links, shown above the sign-up button. */
 export function LegalConsent() {
+  const styles = useStyles();
   if (!legalUrl('privacy')) return null;
   const link = (page: LegalPage, title: string) => (
     <AppText
@@ -68,7 +72,7 @@ export function LegalConsent() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -80,4 +84,4 @@ const styles = StyleSheet.create({
   rowDivider: { borderTopWidth: 1, borderTopColor: color.border },
   consent: { marginBottom: space.md },
   link: { textDecorationLine: 'underline' },
-});
+}));

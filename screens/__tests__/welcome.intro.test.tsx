@@ -3,7 +3,9 @@ import { StyleSheet } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import WelcomeIntroScreen from '../welcome/welcome.intro';
-import { color } from '@/theme';
+import { themes } from '@/theme';
+
+const { color } = themes.light;
 
 const mockMarkIntroSeen = jest.fn();
 jest.mock('@/services', () => ({ useAuth: () => ({ markIntroSeen: mockMarkIntroSeen }) }));

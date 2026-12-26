@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { PlatformPressable } from 'expo-router/react-navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '@/components/ui/AppText';
-import { color, radius, space } from '@/theme';
+import { radius, space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -31,8 +32,10 @@ const TabBarButton = ({
   label: string;
   badge?: number;
 }) => {
+  const { color } = useTheme();
+  const styles = useStyles();
   const [idle, active] = icons[routeName] ?? icons.index;
-  const tone = isFocused ? 'onBrand' : 'muted';
+  const tone = isFocused ? 'onChip' : 'muted';
   return (
     <PlatformPressable
       android_ripple={{ borderless: false, color: 'transparent' }}
@@ -46,8 +49,8 @@ const TabBarButton = ({
       <View>
         <Ionicons
           name={isFocused ? active : idle}
-          size={24}
-          color={isFocused ? color.onBrand : color.muted}
+          size={22}
+          color={isFocused ? color.onChip : color.muted}
         />
         {badge > 0 ? (
           <View
@@ -55,7 +58,7 @@ const TabBarButton = ({
             importantForAccessibility="no-hide-descendants"
             accessibilityElementsHidden
           >
-            <AppText variant="micro" weight="bold" tone="inverse">
+            <AppText variant="micro" weight="bold" tone="onDanger">
               {badge > 9 ? '9+' : String(badge)}
             </AppText>
           </View>
@@ -77,7 +80,7 @@ const TabBarButton = ({
 
 export default TabBarButton;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
   item: {
     flex: 1,
     alignSelf: 'stretch',
@@ -85,7 +88,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: space.xs,
-    paddingHorizontal: space.xs,
   },
   badge: {
     position: 'absolute',
@@ -93,10 +95,10 @@ const styles = StyleSheet.create({
     right: -space.sm - space.xs,
     minWidth: 16,
     height: 16,
-    borderRadius: radius.sm,
+    borderRadius: radius.tag,
     paddingHorizontal: space.xs,
     backgroundColor: color.danger,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

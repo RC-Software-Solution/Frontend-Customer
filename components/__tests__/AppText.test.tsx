@@ -2,7 +2,9 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import { AppText } from '../ui/AppText';
-import { color } from '@/theme';
+import { themes } from '@/theme';
+
+const { color } = themes.light;
 
 const styleOf = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style);
 
