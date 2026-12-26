@@ -155,7 +155,7 @@ describe('adding to the cart', () => {
     expect(screen.queryByLabelText('Add String Hoppers')).toBeNull();
     await press('Increase quantity of String Hoppers');
     expect(cart()[0].quantity).toBe(2);
-    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getAllByText('2')).toHaveLength(2); // the stepper and the cart bar's count
     await press('Decrease quantity of String Hoppers');
     expect(cart()[0].quantity).toBe(1);
     await press('Decrease quantity of String Hoppers');
@@ -196,9 +196,9 @@ describe('adding to the cart', () => {
     await press('Add String Hoppers');
     await press('Add Milk Rice');
     await press('Increase quantity of Milk Rice');
-    expect(screen.getByText('View cart (3)')).toBeTruthy();
+    expect(screen.getByLabelText(/^View cart \(3\)/)).toBeTruthy();
     expect(screen.getByText('Rs. 800.00')).toBeTruthy();
-    await fireEvent.press(screen.getByText('View cart (3)'));
+    await fireEvent.press(screen.getByLabelText(/^View cart \(3\)/));
     expect(router.push).toHaveBeenCalledWith('/(routes)/cart');
   });
 });
