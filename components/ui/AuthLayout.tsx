@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { PhotoStatusBar } from '@/components/ui/PhotoStatusBar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardForm } from '@/components/ui/KeyboardForm';
 import { AppText } from '@/components/ui/AppText';
@@ -65,6 +66,8 @@ export function AuthLayout({
 
   return (
     <KeyboardForm>
+      {/* the clock sits on the dark photo in both modes */}
+      <PhotoStatusBar />
       <View testID="auth-hero" style={styles.hero}>
         <Image
           source={require('../../assets/signinback.jpg')}

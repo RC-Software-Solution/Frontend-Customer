@@ -32,3 +32,6 @@ jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock
 // Sentry's SDK is native, and its ESM build doesn't load under Jest: a stand-in that records calls
 // (services/__tests__/sentry.test.ts checks them).
 jest.mock('@sentry/react-native', () => ({ init: jest.fn(), captureException: jest.fn() }));
+
+// Asks the navigator whether its screen is in front; screen tests render without one (components/__tests__/PhotoStatusBar.test.tsx tests the real thing).
+jest.mock('@/components/ui/PhotoStatusBar', () => ({ PhotoStatusBar: () => null }));

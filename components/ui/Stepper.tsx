@@ -40,7 +40,7 @@ export function Stepper({
 
 const useStyles = makeStyles(({ color }) => ({
   // The hairline is an outline over the box, not a border inside it: the buttons keep their full 48.
-  box: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', height: 48, borderRadius: radius.ctl, outlineWidth: 1, outlineOffset: -1, outlineColor: color.border, outlineStyle: 'solid' },
+  box: { flexDirection: 'row', alignItems: 'center', height: 48, borderRadius: radius.ctl, outlineWidth: 1, outlineOffset: -1, outlineColor: color.border, outlineStyle: 'solid' },
   filled: { backgroundColor: color.brand, outlineWidth: 0 },
   button: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   quantity: { minWidth: 20, textAlign: 'center' },

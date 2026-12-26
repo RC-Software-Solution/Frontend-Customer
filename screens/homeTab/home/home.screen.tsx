@@ -101,8 +101,8 @@ const HomeScreen = () => {
             <Skeleton width="80%" height={36} />
           </View>
           <View style={{ gap: space.md, marginHorizontal: space.md }}>
-            <Skeleton width="100%" height={202} radius={radius.card} />
-            <Skeleton width="100%" height={202} radius={radius.card} />
+            <Skeleton width="100%" height={186} radius={radius.card} />
+            <Skeleton width="100%" height={186} radius={radius.card} />
           </View>
         </SkeletonGroup>
       );
@@ -180,7 +180,7 @@ const HomeScreen = () => {
       </ScrollView>
       <StatusBarScrim background={color.bg} />
       <TouchableOpacity
-        style={[styles.cart, { bottom: padding.paddingBottom + space.sm }]}
+        style={[styles.cart, { bottom: padding.paddingBottom - space.xs }]}
         onPress={() => router.push('/(routes)/cart')}
         accessibilityRole="button"
         accessibilityLabel={cartCount > 0 ? `View cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}` : 'View cart'}

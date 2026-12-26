@@ -274,7 +274,7 @@ const useStyles = makeStyles(({ color }) => ({
   list: { paddingHorizontal: space.md, paddingBottom: space.md },
   item: { flexDirection: 'row', gap: space.sm + space.xs, padding: space.sm + space.xs },
   image: { width: 60, height: 60, borderRadius: radius.thumb, backgroundColor: color.field },
-  details: { flex: 1 },
+  details: { flex: 1, alignItems: 'flex-start' },
   price: { marginTop: 2, marginBottom: space.sm },
   right: { alignItems: 'flex-end', justifyContent: 'space-between' },
   // pulled into the card's padding: the icon lines up with the total, the 48 target stays

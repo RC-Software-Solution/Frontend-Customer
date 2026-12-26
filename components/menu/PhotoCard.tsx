@@ -43,7 +43,7 @@ export function PhotoCard({
 
 const useStyles = makeStyles(({ color }) => ({
   card: { marginHorizontal: space.md, backgroundColor: color.surface, borderWidth: 1, borderColor: color.border, borderRadius: radius.card, overflow: 'hidden' },
-  photo: { width: '100%', height: 128, backgroundColor: color.field },
+  photo: { width: '100%', height: 112, backgroundColor: color.field },
   label: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm + space.xs, paddingHorizontal: space.md },
   arrow: { width: 48, height: 48, borderRadius: 24, backgroundColor: color.brand, alignItems: 'center', justifyContent: 'center' },
 }));

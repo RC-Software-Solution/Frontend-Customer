@@ -70,7 +70,7 @@ const TabBarButton = ({
         tone={tone}
         numberOfLines={1}
         adjustsFontSizeToFit
-        minimumFontScale={0.85}
+        minimumFontScale={0.75}
       >
         {label}
       </AppText>
@@ -85,6 +85,8 @@ const useStyles = makeStyles(({ color }) => ({
     flex: 1,
     alignSelf: 'stretch',
     minHeight: 56,
+    // keeps the longest label inside the highlight, which is inset by space.xs
+    paddingHorizontal: space.xs + 1,
     justifyContent: 'center',
     alignItems: 'center',
     gap: space.xs,
