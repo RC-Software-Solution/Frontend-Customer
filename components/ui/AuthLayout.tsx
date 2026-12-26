@@ -9,7 +9,7 @@ import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 /**
  * The look shared by the sign-in family of screens: a 16:9 food photo with a scrim and the
- * brand lines, a white sheet that overlaps it and fills the rest of the screen, and the
+ * brand lines, a sheet that overlaps it and fills the rest of the screen, and the
  * keyboard never hides the form.
  */
 export function AuthLayout({
@@ -17,6 +17,7 @@ export function AuthLayout({
   subtitle,
   eyebrow,
   onBack,
+  plain = false,
   children,
 }: {
   title: string;
@@ -25,11 +26,43 @@ export function AuthLayout({
   eyebrow?: string;
   /** shows a back arrow over the photo */
   onBack?: () => void;
+  /** no photo: a logo tile and the large title straight on the page (Sign In) */
+  plain?: boolean;
   children: ReactNode;
 }) {
   const { color } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const page = { paddingBottom: insets.bottom + space.xl };
+
+  if (plain) {
+    return (
+      <View style={{ flex: 1, backgroundColor: color.bg }}>
+        <KeyboardForm contentContainerStyle={[styles.plain, page, { paddingTop: insets.top + space.lg }]}>
+          <View style={styles.logo} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <AppText variant="cardLabel" weight="bold" tone="onBrand">
+              RC
+            </AppText>
+          </View>
+          {eyebrow ? (
+            <AppText variant="eyebrow" weight="bold" tone="muted">
+              {eyebrow}
+            </AppText>
+          ) : null}
+          <AppText variant="display" weight="bold" accessibilityRole="header" style={styles.plainTitle}>
+            {title}
+          </AppText>
+          {subtitle ? (
+            <AppText tone="muted" style={styles.subtitle}>
+              {subtitle}
+            </AppText>
+          ) : null}
+          {children}
+        </KeyboardForm>
+      </View>
+    );
+  }
+
   return (
     <KeyboardForm>
       <View testID="auth-hero" style={styles.hero}>
@@ -59,7 +92,7 @@ export function AuthLayout({
           </TouchableOpacity>
         ) : null}
       </View>
-      <View style={[styles.sheet, { paddingBottom: insets.bottom + space.xl }]}>
+      <View style={[styles.sheet, page]}>
         {eyebrow ? (
           <AppText variant="caption" weight="bold" tone="brand" style={styles.eyebrow}>
             {eyebrow}
@@ -128,6 +161,9 @@ export function AuthFooterLink({
 }
 
 const useStyles = makeStyles(({ color }) => ({
+  plain: { paddingHorizontal: space.lg },
+  logo: { width: 52, height: 52, borderRadius: radius.ctl, backgroundColor: color.brand, alignItems: 'center', justifyContent: 'center', marginBottom: space.lg },
+  plainTitle: { marginTop: space.xs, marginBottom: space.sm },
   hero: { width: '100%', aspectRatio: 16 / 9 },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: color.scrim },
   heroText: { position: 'absolute', left: space.md, bottom: space.xl },

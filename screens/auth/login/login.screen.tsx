@@ -70,7 +70,7 @@ const handleSignIn = async () => {
 
 
     return (
-        <AuthLayout title="Sign In" subtitle="Welcome back. Enter your details to continue.">
+        <AuthLayout plain eyebrow="RC Caterings" title="Sign In" subtitle="Welcome back. Enter your details to continue.">
             {banner ? <AuthBanner message={banner} /> : null}
 
             <Field

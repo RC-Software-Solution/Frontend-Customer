@@ -64,3 +64,11 @@ test('eyebrow renders above the title when given and not otherwise', async () =>
   await rerender(<AuthLayout title="Sign Up" eyebrow="Step 1 of 2"><Text>c</Text></AuthLayout>);
   expect(screen.getByText('Step 1 of 2')).toBeTruthy();
 });
+
+test('plain has no photo, and keeps the title, eyebrow and children', async () => {
+  await render(<AuthLayout plain eyebrow="RC Caterings" title="Sign In"><Text>child</Text></AuthLayout>);
+  expect(screen.queryByTestId('auth-hero')).toBeNull();
+  expect(screen.getByText('Sign In')).toBeTruthy();
+  expect(screen.getByText('RC Caterings')).toBeTruthy();
+  expect(screen.getByText('child')).toBeTruthy();
+});
