@@ -45,12 +45,15 @@ test('password toggle flips its label and is a 48dp target', async () => {
   expect(screen.getByLabelText('Hide password')).toBeTruthy();
 });
 
-test('the focus ring grows outward: the border width, and so the text, stays put', async () => {
+test('the focus ring is around the input: no width changes, so the text stays put', async () => {
   await render(<Field placeholder="Email" />);
-  const style = () => StyleSheet.flatten(screen.getByPlaceholderText('Email').props.style);
-  expect(style()).toMatchObject({ borderWidth: 1, backgroundColor: color.surface });
+  const input = () => StyleSheet.flatten(screen.getByPlaceholderText('Email').props.style);
+  const ring = () => StyleSheet.flatten(screen.getByPlaceholderText('Email').parent!.props.style);
+  expect(input()).toMatchObject({ borderWidth: 1, backgroundColor: color.surface });
+  expect(ring()).toMatchObject({ borderWidth: 1, borderColor: 'transparent' });
   await fireEvent(screen.getByPlaceholderText('Email'), 'focus');
-  expect(style()).toMatchObject({ borderWidth: 1, outlineWidth: 1, outlineColor: color.brandStrong });
+  expect(input()).toMatchObject({ borderWidth: 1, borderColor: color.brandStrong });
+  expect(ring()).toMatchObject({ borderWidth: 1, borderColor: color.brandStrong });
 });
 
 test('a ref passed to Field reaches the TextInput', async () => {

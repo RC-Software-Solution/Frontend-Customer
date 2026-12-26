@@ -28,8 +28,19 @@ export function Field({ label, error, secure = false, style, onFocus, onBlur, ..
       ) : null}
 
       {/* Relative wrapper: the toggle is positioned against THIS box, so it
-          follows the input regardless of what renders above it. */}
-      <View style={{ position: 'relative', justifyContent: 'center' }}>
+          follows the input regardless of what renders above it. The focus or error ring is this
+          box's own border, always there and only changing colour, so the text does not move. (On Android an
+          outline is drawn with square corners here, and on the TextInput itself it resets the padding.) */}
+      <View
+        style={{
+          position: 'relative',
+          justifyContent: 'center',
+          margin: -1,
+          borderWidth: 1,
+          borderRadius: radius.ctl + 1,
+          borderColor: error ? color.danger : focused ? color.brandStrong : 'transparent',
+        }}
+      >
         <TextInput
           style={[
             {
@@ -43,8 +54,6 @@ export function Field({ label, error, secure = false, style, onFocus, onBlur, ..
               color: color.ink,
               borderWidth: 1,
               borderColor: error ? color.danger : focused ? color.brandStrong : color.fieldBorder,
-              // the focus or error ring thickens outward, so the text does not move
-              ...(error || focused ? { outlineWidth: 1, outlineStyle: 'solid', outlineColor: error ? color.danger : color.brandStrong } : null),
             },
             style,
           ]}

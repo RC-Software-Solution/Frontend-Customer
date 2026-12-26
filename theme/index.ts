@@ -116,10 +116,11 @@ export const type = {
   micro: 12,
 } as const;
 
-// What a size needs besides fontSize. Line heights scale with the phone's text size, as fontSize does.
+// What a size needs besides fontSize. Android cuts letters off at the line height, and Inter needs 1.21 x the size
+// (else the "g" in Sign In loses its tail). Line heights scale with the phone's text size, as fontSize does.
 export const typeDetail: Partial<Record<keyof typeof type, { letterSpacing?: number; lineHeight?: number; textTransform?: 'uppercase' }>> = {
-  display: { letterSpacing: -1.4, lineHeight: 48 },
-  title: { letterSpacing: -1, lineHeight: 38 },
+  display: { letterSpacing: -1.4, lineHeight: 54 },
+  title: { letterSpacing: -1, lineHeight: 42 },
   amount: { letterSpacing: -0.6 },
   cardLabel: { letterSpacing: -0.4 },
   eyebrow: { letterSpacing: 1.7, textTransform: 'uppercase' },
