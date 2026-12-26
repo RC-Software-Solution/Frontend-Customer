@@ -58,7 +58,7 @@ const TabBarButton = ({
             importantForAccessibility="no-hide-descendants"
             accessibilityElementsHidden
           >
-            <AppText variant="micro" weight="bold" tone="onDanger">
+            <AppText variant="micro" weight="bold" tone="onDanger" allowFontScaling={false}>
               {badge > 9 ? '9+' : String(badge)}
             </AppText>
           </View>

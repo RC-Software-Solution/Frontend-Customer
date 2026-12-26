@@ -366,7 +366,8 @@ const useStyles = makeStyles(({ color }) => ({
   itemLine: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm, marginTop: space.sm },
   itemName: { flex: 1 },
   separator: { height: 1, backgroundColor: color.border, marginVertical: space.sm + space.xs },
-  footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
+  // wraps so large text drops the buttons below the total instead of over the card edge
+  footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   actionsRow: { flexDirection: 'row', gap: space.sm },
   actionButton: { minHeight: 48, paddingHorizontal: space.md },
   // Modal styles
