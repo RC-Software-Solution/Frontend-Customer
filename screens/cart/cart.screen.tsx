@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, FlatList, Image, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, FlatList, Image, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useNavigation } from 'expo-router';
 import { useSelector, useDispatch } from 'react-redux';
@@ -13,7 +13,11 @@ import { AppText } from '@/components/ui/AppText';
 import { colomboToday } from '@/services/menu/todayMenu';
 import { classifyCheckoutError, checkoutNotice } from '@/services/utils/checkout-errors';
 import { logApiError } from '@/services/utils/log';
-import { color, radius, shadow, space, status } from '@/theme';
+import { BackRow } from '@/components/ui/BackRow';
+import { ScreenTitle } from '@/components/ui/ScreenTitle';
+import { Stepper } from '@/components/ui/Stepper';
+import { radius, space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 // Helper function to normalize meal_type
 const normalizeMealType = (mealType: string): 'veg' | 'non-veg' | 'other' => {
@@ -29,6 +33,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const shortDate = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
 
 const CartScreen = () => {
+  const { color } = useTheme();
+  const styles = useStyles();
   const padding = useScreenPadding({ gutters: false });
   const cartItems = useSelector((state: RootState) => state.cart.items);
   const dispatch = useDispatch();
@@ -177,25 +183,10 @@ const handleConfirmOrder = async () => {
 };
   return (
     <View style={[styles.container, { paddingTop: padding.paddingTop }]}>
-      <View style={styles.headerRow}>
-        <TouchableOpacity
-          style={styles.iconButton}
-          onPress={() => navigation.goBack()}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="arrow-back" size={28} color={color.ink} />
-        </TouchableOpacity>
-        <AppText variant="h2" weight="bold">My cart</AppText>
-      </View>
-
+      <BackRow onPress={() => navigation.goBack()} />
+      <ScreenTitle eyebrow={meal ? meal.charAt(0).toUpperCase() + meal.slice(1) : undefined} title="My cart" />
       {meal ? (
-        <View style={styles.metaRow}>
-          <View style={styles.chip}>
-            <AppText variant="micro" weight="bold" tone="brand">{meal.charAt(0).toUpperCase() + meal.slice(1)}</AppText>
-          </View>
-          <AppText variant="caption" tone="muted">{count}{when}</AppText>
-        </View>
+        <AppText variant="caption" tone="muted" style={styles.sub}>{count}{when}</AppText>
       ) : null}
 
       <FlatList
@@ -203,54 +194,37 @@ const handleConfirmOrder = async () => {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
-          <Card>
-            <View style={styles.top}>
-              <Image source={item.image} style={styles.image} />
-              <View style={styles.details}>
-                <AppText variant="body" weight="bold" numberOfLines={2}>{item.name}</AppText>
-                <AppText variant="caption" tone="muted" numberOfLines={1} style={styles.price}>Rs. {item.price.toFixed(2)} each</AppText>
-              </View>
+          <Card style={styles.item}>
+            <Image source={item.image} style={styles.image} />
+            <View style={styles.details}>
+              <AppText weight="bold" numberOfLines={2}>{item.name}</AppText>
+              <AppText variant="secondary" tone="muted" numberOfLines={1} style={styles.price}>Rs. {item.price.toFixed(2)} each</AppText>
+              <Stepper
+                name={item.name}
+                quantity={item.quantity}
+                onDecrease={() => handleLocalQuantityUpdate(item.id, 'decrease')}
+                onIncrease={() => handleLocalQuantityUpdate(item.id, 'increase')}
+              />
+            </View>
+            <View style={styles.right}>
               <TouchableOpacity
                 onPress={() => handleLocalRemoveItem(item.id)}
-                style={styles.iconButton}
+                style={styles.trash}
                 accessibilityRole="button"
                 accessibilityLabel={`Remove ${item.name}`}
               >
-                <Ionicons name="trash-outline" size={22} color={color.danger} />
+                <Ionicons name="trash-outline" size={20} color={color.muted} />
               </TouchableOpacity>
-            </View>
-            <View style={styles.bottom}>
-              <View style={styles.quantityControl}>
-                <TouchableOpacity
-                  onPress={() => handleLocalQuantityUpdate(item.id, 'decrease')}
-                  style={[styles.stepper, { backgroundColor: color.field }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Decrease quantity of ${item.name}`}
-                >
-                  <Ionicons name="remove" size={24} color={color.ink} />
-                </TouchableOpacity>
-                <AppText variant="body" weight="bold" style={styles.quantity}>{item.quantity}</AppText>
-                <TouchableOpacity
-                  onPress={() => handleLocalQuantityUpdate(item.id, 'increase')}
-                  style={[styles.stepper, { backgroundColor: color.brand }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Increase quantity of ${item.name}`}
-                >
-                  <Ionicons name="add" size={24} color={color.onBrand} />
-                </TouchableOpacity>
-              </View>
-              <AppText variant="body" weight="bold" numberOfLines={1}>Rs. {(item.price * item.quantity).toFixed(2)}</AppText>
+              <AppText variant="price" weight="bold" numberOfLines={1} style={styles.lineTotal}>Rs. {(item.price * item.quantity).toFixed(2)}</AppText>
             </View>
           </Card>
         )}
         ListFooterComponent={
           <Card style={styles.deliveryRow}>
-            <View style={styles.disc}>
-              <Ionicons name="location-outline" size={20} color={color.brandStrong} />
-            </View>
+            <Ionicons name="location-outline" size={22} color={color.brandStrong} />
             <View style={styles.details}>
-              <AppText variant="micro" tone="muted">Delivering to</AppText>
-              <AppText variant="body" weight="bold" numberOfLines={2}>{user?.address || 'Set your delivery area in Profile'}</AppText>
+              <AppText variant="secondary" tone="muted">Delivering to</AppText>
+              <AppText weight="bold" numberOfLines={2}>{user?.address || 'Set your delivery area in Profile'}</AppText>
             </View>
             <TouchableOpacity
               onPress={() => router.push('/(tabs)/profile')}
@@ -267,8 +241,8 @@ const handleConfirmOrder = async () => {
       {notice ? (
         <View style={styles.banner}>
           <View accessible accessibilityRole="alert" style={styles.bannerRow}>
-            <Ionicons name="alert-circle-outline" size={20} color={status.delivery_failed.fg} />
-            <AppText variant="caption" weight="bold" style={styles.bannerText}>{notice.message}</AppText>
+            <Ionicons name="alert-circle-outline" size={20} color={color.noteFg} />
+            <AppText variant="caption" weight="bold" tone="note" style={{ flex: 1 }}>{notice.message}</AppText>
           </View>
           {notice.action ? (
             <TouchableOpacity
@@ -277,7 +251,7 @@ const handleConfirmOrder = async () => {
               accessibilityRole="button"
               accessibilityLabel={notice.action.label}
             >
-              <AppText variant="caption" weight="bold" style={styles.bannerActionText}>{notice.action.label}</AppText>
+              <AppText variant="caption" weight="bold" tone="note" style={styles.bannerActionText}>{notice.action.label}</AppText>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -285,48 +259,42 @@ const handleConfirmOrder = async () => {
 
       <View style={[styles.sheet, { paddingBottom: padding.paddingBottom }]}>
         <View style={styles.summary}>
-          <AppText variant="body" tone="muted">Total</AppText>
-          <AppText variant="h2" weight="bold" numberOfLines={1} testID="total-amount">{`Rs. ${totalAmount.toFixed(2)}`}</AppText>
+          <AppText tone="muted">Total</AppText>
+          <AppText variant="amount" weight="bold" numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1 }} testID="total-amount">{`Rs. ${totalAmount.toFixed(2)}`}</AppText>
         </View>
-        <AppButton title="CONFIRM ORDER" onPress={handleConfirmOrder} loading={busy} />
+        <AppButton title="Confirm order" onPress={handleConfirmOrder} loading={busy} />
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
   container: { flex: 1, backgroundColor: color.bg },
-  headerRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, gap: space.xs },
-  list: { padding: space.md },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingTop: space.sm },
-  chip: { backgroundColor: color.brandSoft, borderRadius: radius.pill, paddingHorizontal: space.sm + space.xs, paddingVertical: space.xs },
-  top: { flexDirection: 'row', alignItems: 'flex-start' },
-  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.xs },
-  price: { marginTop: space.xs },
-  deliveryRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  disc: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: color.brandSoft, alignItems: 'center', justifyContent: 'center' },
+  sub: { marginTop: -space.sm, marginHorizontal: space.md + space.xs, marginBottom: space.md },
+  list: { paddingHorizontal: space.md, paddingBottom: space.md },
+  item: { flexDirection: 'row', gap: space.sm + space.xs, padding: space.sm + space.xs },
+  image: { width: 60, height: 60, borderRadius: radius.thumb, backgroundColor: color.field },
+  details: { flex: 1 },
+  price: { marginTop: 2, marginBottom: space.sm },
+  right: { alignItems: 'flex-end', justifyContent: 'space-between' },
+  // pulled into the card's padding: the icon lines up with the total, the 48 target stays
+  trash: { width: 48, height: 48, marginTop: -space.sm - space.xs, marginRight: -space.sm - space.xs, alignItems: 'center', justifyContent: 'center' },
+  lineTotal: { marginBottom: space.sm + space.xs },
+  deliveryRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm + space.xs, padding: space.sm + space.xs },
   profileButton: { minHeight: 48, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
-  image: { width: 72, height: 72, borderRadius: radius.md, backgroundColor: color.field },
-  details: { flex: 1, marginLeft: space.sm },
-  quantityControl: { flexDirection: 'row', alignItems: 'center' },
-  stepper: { width: 48, height: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  quantity: { minWidth: 32, textAlign: 'center' },
-  iconButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   sheet: {
-    gap: space.md,
+    gap: space.sm + space.xs,
     padding: space.md,
-    backgroundColor: color.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    ...shadow.bar,
+    backgroundColor: color.bg,
+    borderTopWidth: 1,
+    borderTopColor: color.border,
   },
   summary: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm },
-  banner: { marginHorizontal: space.md, marginBottom: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: status.delivery_failed.bg },
+  banner: { marginHorizontal: space.md, marginBottom: space.sm, padding: space.md, borderRadius: radius.ctl, backgroundColor: color.noteBg },
   bannerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
-  bannerText: { flex: 1, color: status.delivery_failed.fg },
   // underlined: the brand green fails 4.5:1 on this tint
   bannerAction: { minHeight: 48, alignSelf: 'flex-start', justifyContent: 'center' },
-  bannerActionText: { color: status.delivery_failed.fg, textDecorationLine: 'underline' },
-});
+  bannerActionText: { textDecorationLine: 'underline' },
+}));
 
 export default CartScreen;

@@ -46,7 +46,7 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 // Returns the button element, so a press still works if the label is swapped for a spinner.
-const idle = () => waitFor(() => expect(screen.getByRole('button', { name: 'CONFIRM ORDER' })).not.toBeDisabled());
+const idle = () => waitFor(() => expect(screen.getByRole('button', { name: 'Confirm order' })).not.toBeDisabled());
 const mount = async () => {
   store.dispatch(addToCart(item as any));
   await render(
@@ -55,10 +55,10 @@ const mount = async () => {
     </Provider>,
   );
   await waitFor(() => expect(auth.getCurrentUser).toHaveBeenCalled());
-  return screen.getByRole('button', { name: 'CONFIRM ORDER' });
+  return screen.getByRole('button', { name: 'Confirm order' });
 };
 
-describe('CONFIRM ORDER double tap', () => {
+describe('Confirm order double tap', () => {
   it('two presses while createOrder is pending send one order', async () => {
     let settle!: (v: any) => void;
     orders.createOrder.mockReturnValue(new Promise((resolve) => (settle = resolve)) as any);

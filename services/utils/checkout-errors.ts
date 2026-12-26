@@ -52,7 +52,7 @@ export function checkoutNotice(cls: CheckoutErrorClass, message?: string): Check
     case 'stale':
       return { alert: fallback, banner: 'Some items in your basket are no longer available. Update your basket and try again.' };
     case 'offline':
-      return { alert: 'No internet connection. Check it, then press CONFIRM ORDER again.' };
+      return { alert: 'No internet connection. Check it, then press Confirm order again.' };
     case 'disabled':
       return { alert: 'Your account is disabled. Please contact RC Caterings.' };
     default: // server, other

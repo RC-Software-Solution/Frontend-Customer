@@ -3,7 +3,7 @@
 // order-service treats a repeat of POST /api/orders with the same key (same customer, within 24 h) as the
 // same order: it answers 201 with the original order_id and moves no stock. So the app keeps one key for as
 // long as the customer is trying to place the same basket (a retry after a timeout, the Retry button, a
-// second tap on CONFIRM ORDER) and starts a new one once that order is placed or the basket changes.
+// second tap on Confirm order) and starts a new one once that order is placed or the basket changes.
 //
 // "Same basket" is what the server fingerprints (Backend apps/order-service/src/utils/idempotency.js
 // requestHash): customer, meal time, target date and the (food_item_id, quantity) lines. A key sent with a

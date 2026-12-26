@@ -72,7 +72,7 @@ describe('checkoutNotice', () => {
   });
 
   it('offline and disabled: an alert only', () => {
-    expect(checkoutNotice('offline', 'x')).toEqual({ alert: 'No internet connection. Check it, then press CONFIRM ORDER again.' });
+    expect(checkoutNotice('offline', 'x')).toEqual({ alert: 'No internet connection. Check it, then press Confirm order again.' });
     expect(checkoutNotice('disabled', 'Account disabled')).toEqual({ alert: 'Your account is disabled. Please contact RC Caterings.' });
   });
 
