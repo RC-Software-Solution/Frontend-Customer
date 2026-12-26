@@ -61,3 +61,10 @@ test('a ref passed to Field reaches the TextInput', async () => {
   await render(<Field placeholder="Email" ref={ref} />);
   expect(typeof ref.current?.focus).toBe('function');
 });
+
+test('the input is announced with its visible label, and keeps it once text is typed', async () => {
+  await render(<Field label="Email" placeholder="example@gmail.com" value="a@b.lk" />);
+  const input = screen.getByPlaceholderText('example@gmail.com');
+  expect(input.props.accessibilityLabel).toBe('Email');
+  expect(input.props.accessibilityLabelledBy).toBe(screen.getByText('Email').props.nativeID);
+});

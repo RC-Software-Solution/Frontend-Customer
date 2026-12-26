@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { TextInput, TextInputInstance, TextInputProps, TouchableOpacity, View } from 'react-native';
+import React, { useId, useState } from 'react';
+import { Platform, TextInput, TextInputInstance, TextInputProps, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, families } from './AppText';
 import { radius, space, type } from '@/theme';
@@ -16,13 +16,14 @@ type FieldProps = TextInputProps & {
 
 export function Field({ label, error, secure = false, style, onFocus, onBlur, ...rest }: FieldProps) {
   const { color } = useTheme();
+  const labelId = useId();
   const [revealed, setRevealed] = useState(false);
   const [focused, setFocused] = useState(false);
 
   return (
     <View style={{ marginBottom: space.md }}>
       {label ? (
-        <AppText variant="caption" weight="bold" style={{ marginBottom: space.xs + 2 }}>
+        <AppText nativeID={labelId} variant="caption" weight="bold" style={{ marginBottom: space.xs + 2 }}>
           {label}
         </AppText>
       ) : null}
@@ -58,6 +59,9 @@ export function Field({ label, error, secure = false, style, onFocus, onBlur, ..
             style,
           ]}
           placeholderTextColor={color.subtle}
+          // Android links to the visible label: an accessibilityLabel there can replace the typed text when read out
+          accessibilityLabelledBy={label ? labelId : undefined}
+          accessibilityLabel={Platform.OS === 'ios' ? label : undefined}
           secureTextEntry={secure && !revealed}
           onFocus={(e) => {
             setFocused(true);
