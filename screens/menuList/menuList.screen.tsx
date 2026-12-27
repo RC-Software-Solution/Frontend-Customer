@@ -5,18 +5,16 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { addToCart, clearCart } from '@/store/cartSlice';
 import { FoodItem } from '@/services/types/api.types';
-import { MealType, MEAL_TYPES, buildTabs } from '@/services/menu/todayMenu';
+import { MealType, MEAL_TYPES, buildTabs, mealLabel } from '@/services/menu/todayMenu';
+import { MealOrderingCard } from '@/components/menu/MealOrderingCard';
 import MenuRow from '@/components/menu/MenuRow';
 import { useScreenPadding } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/AppText';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BackRow } from '@/components/ui/BackRow';
-import { LiveDot } from '@/components/ui/LiveDot';
 import { ScreenTitle } from '@/components/ui/ScreenTitle';
 import { radius, space } from '@/theme';
-import { makeStyles, useTheme } from '@/theme/ThemeProvider';
-
-const label = (meal: string) => meal.charAt(0).toUpperCase() + meal.slice(1);
+import { makeStyles } from '@/theme/ThemeProvider';
 
 type Param = string | string[] | undefined;
 
@@ -27,7 +25,6 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
   const meal: MealType = MEAL_TYPES.includes(rawMeal as MealType) ? (rawMeal as MealType) : 'breakfast';
   const kind = first(params.kind) === 'nonveg' ? 'nonveg' : 'veg';
 
-  const { status } = useTheme();
   const styles = useStyles();
   const padding = useScreenPadding({ gutters: false });
   const dispatch = useDispatch();
@@ -66,7 +63,7 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
       }
       Alert.alert(
         'Start a new cart?',
-        `Your cart has ${label(other.meal_time)} items. An order can only hold one meal, so adding this will clear it.`,
+        `Your cart has ${mealLabel(other.meal_time as MealType)} items. An order can only hold one meal, so adding this will clear it.`,
         [
           { text: 'Keep cart', style: 'cancel' },
           {
@@ -90,18 +87,10 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
       <BackRow onPress={() => router.back()} />
       <ScreenTitle title={`${veg ? 'Vegetarian' : 'Non-Vegetarian'} Items (${items.length})`} />
       <AppText variant="caption" tone="muted" style={styles.sub}>
-        {label(meal)}, today
+        {mealLabel(meal)}, today
       </AppText>
 
-      {tab?.state === 'open' ? (
-        <LiveDot text={`${label(meal)} is open now`} />
-      ) : tab?.banner ? (
-        <View style={styles.strip}>
-          <AppText variant="caption" weight="bold" style={{ color: status.pending.fg }}>
-            {tab.banner}
-          </AppText>
-        </View>
-      ) : null}
+      <MealOrderingCard meal={meal} />
 
       {menu === null ? (
         <View style={styles.empty}>
@@ -124,7 +113,7 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
         )}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <EmptyState icon="restaurant-outline" title="No items" message={tab?.banner ?? undefined} />
+            <EmptyState icon="restaurant-outline" title="No items" />
           </View>
         }
       />
@@ -156,17 +145,9 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
   );
 };
 
-const useStyles = makeStyles(({ color, status }) => ({
+const useStyles = makeStyles(({ color }) => ({
   container: { flex: 1, backgroundColor: color.bg },
   sub: { marginTop: -space.sm, marginHorizontal: space.md + space.xs, marginBottom: space.md },
-  strip: {
-    marginHorizontal: space.md,
-    marginBottom: space.md,
-    paddingVertical: space.sm + space.xs,
-    paddingHorizontal: space.md,
-    borderRadius: radius.ctl,
-    backgroundColor: status.pending.bg,
-  },
   list: { paddingHorizontal: space.md, paddingBottom: space.md },
   empty: { marginTop: space.xl },
   bar: {

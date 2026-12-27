@@ -18,8 +18,6 @@ export type TabView = {
   sessionDate: string | null;
   veg: FoodItem[];
   nonVeg: FoodItem[];
-  /** explanation shown above the items when ordering isn't possible */
-  banner: string | null;
 };
 
 // ponytail: fixed +05:30 like the backend helper; Sri Lanka has no DST.
@@ -47,7 +45,7 @@ export const longDate = (date: string): string => {
   return `${DAYS[d.getUTCDay()]} · ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 };
 
-const label = (meal: MealType) => meal.charAt(0).toUpperCase() + meal.slice(1);
+export const mealLabel = (meal: MealType) => meal.charAt(0).toUpperCase() + meal.slice(1);
 
 export function buildTabs(menu: TodayMenu): Record<MealType, TabView> {
   const tabs = {} as Record<MealType, TabView>;
@@ -62,31 +60,18 @@ export function buildTabs(menu: TodayMenu): Record<MealType, TabView> {
         sessionDate: null,
         veg: [],
         nonVeg: [],
-        banner: `No ${label(meal).toLowerCase()} menu has been published for today.`,
       };
       continue;
     }
 
     const foods = session.items.map((i) => i.foodItem).filter((f): f is FoodItem => !!f);
-    const base = {
+    tabs[meal] = {
+      state: session.state,
       orderable: session.state === 'open',
       sessionDate: session.date,
       veg: foods.filter((f) => f.meal_type === 'veg'),
       nonVeg: foods.filter((f) => f.meal_type === 'non-veg'),
     };
-
-    if (session.state === 'open') {
-      tabs[meal] = { ...base, state: 'open', banner: null };
-    } else if (session.state === 'upcoming') {
-      const opens = formatClock(session.start_time);
-      tabs[meal] = { ...base, state: 'upcoming', banner: `Ordering opens today at ${opens}.` };
-    } else {
-      tabs[meal] = {
-        ...base,
-        state: 'closed',
-        banner: `Ordering closed today at ${formatClock(session.end_time)}.`,
-      };
-    }
   }
   return tabs;
 }

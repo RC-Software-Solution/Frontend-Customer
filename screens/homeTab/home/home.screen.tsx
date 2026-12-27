@@ -7,12 +7,12 @@ import { setMenu } from '@/store/menuSlice';
 import { RootState } from '@/store';
 import { menuService, useAuth } from '@/services';
 import { useScreenFocusEffect } from '@/services/hooks/useScreenFocusEffect';
-import { MealType, MEAL_TYPES, buildTabs, formatClock, longDate, nextTransitionMs, startMeal } from '@/services/menu/todayMenu';
+import { MealType, MEAL_TYPES, buildTabs, longDate, mealLabel, nextTransitionMs, startMeal } from '@/services/menu/todayMenu';
 import { useScreenPadding, StatusBarScrim } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/AppText';
 import { ScreenTitle } from '@/components/ui/ScreenTitle';
 import { MealTabs } from '@/components/menu/MealTabs';
-import { OrderingCard } from '@/components/menu/OrderingCard';
+import { MealOrderingCard } from '@/components/menu/MealOrderingCard';
 import { PhotoCard } from '@/components/menu/PhotoCard';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
@@ -21,7 +21,6 @@ import { space, radius, shadow } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 const CART_FAB_SIZE = 56;
-const mealLabel = (meal: MealType) => meal.charAt(0).toUpperCase() + meal.slice(1);
 
 const HomeScreen = () => {
   const { color } = useTheme();
@@ -42,9 +41,6 @@ const HomeScreen = () => {
   // What each meal tab shows is decided by the server (today's date in Sri Lanka, each
   // session upcoming/open/closed). Other days are never shown.
   const tabs = useMemo(() => (menu ? buildTabs(menu) : null), [menu]);
-
-  // How far the server's clock is ahead of this phone's, so the countdown is right on a phone with the wrong time
-  const clockAhead = useMemo(() => (menu ? Date.parse(menu.now) - Date.now() : 0), [menu]);
 
   const loadMenuData = useCallback(async () => {
     if (!isAuthenticated) {
@@ -135,8 +131,6 @@ const HomeScreen = () => {
     }
 
     const tab = tabs[activeButton];
-    const session = menu?.sessions[activeButton];
-    const until = session && (tab.state === 'open' ? session.closes_at : session.opens_at);
 
     return (
       <View style={{ paddingTop: padding.paddingTop }}>
@@ -147,13 +141,7 @@ const HomeScreen = () => {
           onSelect={setActiveButton}
         />
 
-        <OrderingCard
-          state={tab.state}
-          meal={mealLabel(activeButton)}
-          opens={session ? formatClock(session.start_time) : undefined}
-          closes={session ? formatClock(session.end_time) : undefined}
-          until={until ? Date.parse(until) - clockAhead : undefined}
-        />
+        <MealOrderingCard meal={activeButton} browseHint />
 
         {tab.state === 'empty' ? null : (
           <View style={{ gap: space.md }}>

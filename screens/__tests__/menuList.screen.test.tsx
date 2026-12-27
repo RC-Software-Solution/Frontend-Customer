@@ -62,7 +62,8 @@ describe('the list', () => {
     await mount(menu({ breakfast: session('breakfast', 'open') }));
     expect(screen.getByText('Vegetarian Items (2)')).toBeTruthy();
     expect(screen.getByText('Breakfast, today')).toBeTruthy();
-    expect(screen.getByText('Breakfast is open now')).toBeTruthy();
+    expect(screen.getByText('Open now')).toBeTruthy();
+    expect(screen.getByText('Order before 9:30 AM')).toBeTruthy();
     expect(screen.getByText('String Hoppers')).toBeTruthy();
     expect(screen.queryByText('Egg Hoppers')).toBeNull();
   });
@@ -75,7 +76,8 @@ describe('the list', () => {
 
   it('an upcoming session explains when it opens and its Add buttons are inert', async () => {
     await mount(menu({ dinner: session('dinner', 'upcoming', { start_time: '18:00:00' }) }), 'dinner');
-    expect(screen.getByText('Ordering opens today at 6:00 PM.')).toBeTruthy();
+    expect(screen.getByText('Opens at 6:00 PM')).toBeTruthy();
+    expect(screen.queryByText(/Browse the menu/)).toBeNull(); // this page is the menu
     const add = screen.getByLabelText('Add String Hoppers');
     expect(add.props.accessibilityState).toMatchObject({ disabled: true });
     await fireEvent.press(add);
@@ -84,15 +86,15 @@ describe('the list', () => {
 
   it('a closed session has an inert Add too', async () => {
     await mount(menu({ breakfast: session('breakfast', 'closed') }));
-    expect(screen.getByText('Ordering closed today at 9:30 AM.')).toBeTruthy();
+    expect(screen.getByText('Ordering ended at 9:30 AM')).toBeTruthy();
     await press('Add String Hoppers');
     expect(cart()).toEqual([]);
   });
 
-  it('an empty tab shows the empty state with the tab message', async () => {
+  it('an empty tab shows the empty state and says there is no menu', async () => {
     await mount(menu({}), 'lunch');
     expect(screen.getByText('No items')).toBeTruthy();
-    expect(screen.getAllByText('No lunch menu has been published for today.').length).toBeGreaterThan(0);
+    expect(screen.getByText('No lunch menu today')).toBeTruthy();
   });
 
   it('follows the menu live: a session that closes while the list is open makes Add inert', async () => {
@@ -100,9 +102,21 @@ describe('the list', () => {
     await act(async () => {
       store.dispatch(setMenu(menu({ breakfast: session('breakfast', 'closed') })));
     });
-    expect(screen.getByText('Ordering closed today at 9:30 AM.')).toBeTruthy();
+    expect(screen.getByText('Ordering ended at 9:30 AM')).toBeTruthy();
     await press('Add String Hoppers');
     expect(cart()).toEqual([]);
+  });
+
+  it('the countdown is right when the list opens long after the menu was loaded', async () => {
+    const start = Date.now();
+    store.dispatch(setMenu(menu({ breakfast: session('breakfast', 'open') }))); // 2 h before it closes
+    jest.spyOn(Date, 'now').mockReturnValue(start + 30 * 60_000);
+    await render(
+      <Provider store={store}>
+        <MenuListScreen meal="breakfast" kind="veg" />
+      </Provider>,
+    );
+    expect(screen.getByText('1 h 30 min left')).toBeTruthy();
   });
 
   it('a bad link (missing or repeated meal) falls back to Breakfast / Vegetarian instead of crashing', async () => {

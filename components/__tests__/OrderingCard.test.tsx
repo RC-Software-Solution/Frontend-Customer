@@ -9,7 +9,7 @@ beforeEach(() => jest.useFakeTimers({ now: NOW }));
 afterEach(() => jest.useRealTimers());
 
 test('before opening: the time, the wait, and that the menu can be browsed', async () => {
-  await render(<OrderingCard state="upcoming" meal="Lunch" opens="11:00 AM" closes="1:00 PM" until={NOW + 84 * MIN} />);
+  await render(<OrderingCard state="upcoming" meal="Lunch" opens="11:00 AM" closes="1:00 PM" until={NOW + 84 * MIN} browseHint />);
   expect(screen.getByText('Opens at 11:00 AM')).toBeOnTheScreen();
   expect(screen.getByText('Browse the menu until then')).toBeOnTheScreen();
   expect(screen.getByText('in 1 h 24 min')).toBeOnTheScreen();

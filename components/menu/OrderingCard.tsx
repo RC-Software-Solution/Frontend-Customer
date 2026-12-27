@@ -15,14 +15,16 @@ type Props = {
   closes?: string;
   /** when ordering opens (upcoming) or closes (open), on this phone's clock: the pill counts down to it */
   until?: number;
+  /** before opening, invite the customer to look at the menu (Home; the dish list already is the menu) */
+  browseHint?: boolean;
 };
 
 const ICONS = { upcoming: 'time-outline', open: 'checkmark', closed: 'lock-closed-outline', empty: 'restaurant-outline' } as const;
 
-const copy = ({ state, meal, opens, closes }: Props): [title: string, detail: string | null] => {
+const copy = ({ state, meal, opens, closes, browseHint }: Props): [title: string, detail: string | null] => {
   switch (state) {
     case 'upcoming':
-      return [`Opens at ${opens}`, 'Browse the menu until then'];
+      return [`Opens at ${opens}`, browseHint ? 'Browse the menu until then' : null];
     case 'open':
       return ['Open now', `Order before ${closes}`];
     case 'closed':
