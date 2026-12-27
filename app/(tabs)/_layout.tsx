@@ -34,10 +34,11 @@ export default function TabsLayout() {
   const { color } = useTheme();
   return (
     <Tabs tabBar={props => <TabBar {...props} />} screenOptions={{ sceneStyle: { backgroundColor: color.bg } }}>
+    {/* tabBarLabel is a shorter word for the bar only; screen readers still hear the title */}
     <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false }} />
     <Tabs.Screen name="order-status/index" options={{ title: 'Orders', headerShown: false  }} />
-    <Tabs.Screen name="pending-payments/index" options={{ title: 'Payments', headerShown: false  }} />
-    <Tabs.Screen name="notification/index" options={{ title: 'Notifications', headerShown: false  }} />
+    <Tabs.Screen name="pending-payments/index" options={{ title: 'Payments', tabBarLabel: 'Bills', headerShown: false  }} />
+    <Tabs.Screen name="notification/index" options={{ title: 'Notifications', tabBarLabel: 'Alerts', headerShown: false  }} />
     <Tabs.Screen name="profile/index" options={{ title: 'Profile', headerShown: false  }} />
 </Tabs>
   )

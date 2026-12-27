@@ -53,6 +53,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const label = options.title ?? route.name;
+        const shortLabel = typeof options.tabBarLabel === 'string' ? options.tabBarLabel : label;
         const isFocused = state.index === index;
 
         const onPress = () => {
@@ -71,6 +72,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             isFocused={isFocused}
             routeName={route.name}
             label={label}
+            shortLabel={shortLabel}
             badge={route.name === 'notification/index' ? unread : 0}
           />
         );

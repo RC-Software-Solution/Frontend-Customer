@@ -23,19 +23,22 @@ const TabBarButton = ({
   isFocused,
   routeName,
   label,
+  shortLabel = label,
   badge = 0,
 }: {
   onPress: () => void;
   onLongPress: () => void;
   isFocused: boolean;
   routeName: string;
+  /** Full name, read by screen readers. */
   label: string;
+  /** The word shown under the icon. */
+  shortLabel?: string;
   badge?: number;
 }) => {
   const { color } = useTheme();
   const styles = useStyles();
   const [idle, active] = icons[routeName] ?? icons.index;
-  const tone = isFocused ? 'onChip' : 'muted';
   return (
     <PlatformPressable
       android_ripple={{ borderless: false, color: 'transparent' }}
@@ -49,7 +52,7 @@ const TabBarButton = ({
       <View>
         <Ionicons
           name={isFocused ? active : idle}
-          size={22}
+          size={isFocused ? 30 : 22}
           color={isFocused ? color.onChip : color.muted}
         />
         {badge > 0 ? (
@@ -64,16 +67,12 @@ const TabBarButton = ({
           </View>
         ) : null}
       </View>
-      <AppText
-        variant="micro"
-        weight={isFocused ? 'bold' : 'semibold'}
-        tone={tone}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.75}
-      >
-        {label}
-      </AppText>
+      {/* The current tab shows a larger icon alone: the screen's own title already names it */}
+      {isFocused ? null : (
+        <AppText variant="micro" weight="semibold" tone="muted" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+          {shortLabel}
+        </AppText>
+      )}
     </PlatformPressable>
   );
 };
