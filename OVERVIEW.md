@@ -1,5 +1,7 @@
 # RC Frontend-Customer — Overview
 
+> **Out of date: kept for history (27 December 2026).** Start with [`CLAUDE.md`](CLAUDE.md) and `docs/HANDOVER.md` in the private `Backend` repo. This file predates the launch work: `main` is the current branch, hosting is one EC2 server with Docker (not Lambda), and the features listed below as missing or mocked have mostly been built.
+
 RC is a food-delivery platform: this customer-facing app, a delivery-driver app, an admin console, and a backend of microservices. This file is a brief orientation for anyone (including a future Claude Code session) opening this repo on its own, without the rest of the project's context. Full detail lives in the RC root: `../GO-LIVE-PLAYBOOK.md` and `../AWS-INFRASTRUCTURE-PLAYBOOK.md`.
 
 ## What this repo is

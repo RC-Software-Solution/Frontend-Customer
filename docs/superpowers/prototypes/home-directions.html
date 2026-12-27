@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8"><title>RC Customer — Home directions</title>
+<style>
+:root{--brand:#69bf70;--brandStrong:#2E7D32;--ink:#0A0A0F;--muted:#666}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,"Nunito","Segoe UI",system-ui,sans-serif;background:#e9ebe8;padding:32px;color:var(--ink)}
+h1{font-size:22px;margin-bottom:4px} .sub{color:#555;margin-bottom:28px;font-size:14px}
+.row{display:flex;gap:28px;margin-bottom:44px;flex-wrap:wrap}
+.col{width:300px}
+.label{font-size:13px;font-weight:700;margin-bottom:4px} .note{font-size:12.5px;color:#555;margin-bottom:10px;line-height:1.4}
+.phone{width:300px;height:620px;border-radius:34px;border:8px solid #111;overflow:hidden;position:relative;background:#f5f5f5;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.status{height:30px;font-size:12px;font-weight:700;padding:10px 22px 0;display:flex;justify-content:space-between}
+.scroll{position:absolute;inset:30px 0 0 0;overflow:hidden}
+.tabbar{position:absolute;left:12px;right:12px;bottom:12px;height:58px;background:#fff;border-radius:29px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:space-around;font-size:10px;font-weight:700;color:#555}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 14px;border-radius:22px}
+.tabbar .on{background:#E8F5E9;color:var(--brandStrong)}
+.ico{width:18px;height:18px;border-radius:5px;background:currentColor;opacity:.85}
+/* A */
+.A h2{font-size:26px;font-weight:800;margin:6px 16px 2px} .A .hi{margin:0 16px 12px;color:var(--muted);font-size:13px}
+.seg{margin:0 16px 14px;background:#ececec;border-radius:20px;padding:4px;display:flex}
+.seg div{flex:1;text-align:center;padding:7px 0;border-radius:16px;font-size:12.5px;font-weight:700;line-height:1.2}
+.seg small{display:block;font-weight:600;font-size:10px;color:#555}
+.seg .on{background:var(--brand);color:var(--ink)}
+.banner{position:relative;margin:0 16px 12px;height:150px;border-radius:20px;overflow:hidden;background-size:cover;background-position:center}
+.banner:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0) 60%)}
+.banner .t{position:absolute;z-index:2;left:14px;bottom:12px;color:#fff}
+.banner .t b{font-size:18px;display:block} .banner .t span{font-size:12px;opacity:.9}
+.pill{position:absolute;z-index:2;right:12px;top:12px;background:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:4px 10px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;border:1.5px solid #fff}
+.fab{position:absolute;right:16px;bottom:84px;width:54px;height:54px;border-radius:27px;background:var(--brand);box-shadow:0 4px 12px rgba(0,0,0,.25);display:grid;place-items:center;font-weight:800}
+.fab i{position:absolute;top:-4px;right:-2px;background:var(--ink);color:#fff;font-style:normal;font-size:11px;border-radius:10px;padding:1px 6px}
+/* B */
+.B{background:#FAF5EA}
+.B h2{font-family:Georgia,"Fraunces",serif;font-size:30px;font-weight:600;margin:8px 18px 0;letter-spacing:-.5px;line-height:1.05}
+.B .date{margin:6px 18px 14px;font-size:12px;color:#7a6f5c;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.hero{margin:0 14px 14px;border-radius:22px;background:#17391B;color:#fff;padding:16px;position:relative;overflow:hidden}
+.hero .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#bfe3c3;font-weight:700}
+.hero b{display:block;font-family:Georgia,serif;font-size:22px;font-weight:600;margin:4px 0 2px}
+.hero p{font-size:12px;color:#d8ecda}
+.hero .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:12px}
+.hero .bar i{display:block;height:100%;width:62%;border-radius:3px;background:var(--brand)}
+.hero .cd{font-size:11.5px;margin-top:6px;color:#bfe3c3}
+.meals{display:flex;gap:8px;margin:0 14px 14px}
+.meals div{flex:1;border:1.5px solid #d9cfba;border-radius:14px;padding:8px 6px;text-align:center;font-size:12px;font-weight:700;color:#7a6f5c;background:transparent}
+.meals .on{background:var(--brand);border-color:var(--brand);color:var(--ink)}
+.meals small{display:block;font-size:10px;font-weight:600;opacity:.8}
+.tiles{display:flex;gap:10px;margin:0 14px}
+.tile{flex:1;height:190px;border-radius:20px;position:relative;overflow:hidden;background-size:cover}
+.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,15,.8),transparent 55%)}
+.tile .t{position:absolute;z-index:2;left:12px;right:10px;bottom:12px;color:#fff;font-size:12px}
+.tile .t b{display:block;font-family:Georgia,serif;font-size:17px;font-weight:600}
+.B .tabbar{background:#17391B;color:#bfe3c3}.B .tabbar .on{background:var(--brand);color:var(--ink)}
+.B .fab{display:none}
+/* C */
+.C h2{font-size:22px;font-weight:800;margin:6px 16px 0}
+.C .loc{margin:0 16px 10px;font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:8px;margin:0 16px 10px}
+.chips div{padding:7px 14px;border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;border:1px solid #e3e3e3}
+.chips .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toggle{margin:0 16px 10px;display:flex;gap:14px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.toggle .on{color:var(--brandStrong);border-bottom:2.5px solid var(--brand);padding-bottom:3px}
+.closes{margin:0 16px 10px;background:#E8F5E9;color:#1B5E20;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700}
+.dish{margin:0 16px 10px;background:#fff;border-radius:16px;padding:10px;display:flex;gap:10px;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.dish .im{width:62px;height:62px;border-radius:12px;background-size:cover;flex:none}
+.dish .tx{flex:1;min-width:0} .dish b{font-size:13.5px;display:block} .dish span{font-size:11.5px;color:var(--muted);display:block;margin:1px 0 3px}.dish em{font-style:normal;font-weight:800;font-size:13px}
+.add{border:1.5px solid var(--brandStrong);color:var(--brandStrong);border-radius:999px;font-weight:800;font-size:12px;padding:6px 14px}
+.step{display:flex;align-items:center;gap:8px;background:var(--brand);border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px}
+.cartbar{position:absolute;left:12px;right:12px;bottom:80px;height:48px;border-radius:24px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:13px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.cartbar i{font-style:normal;background:var(--brand);color:var(--ink);border-radius:12px;padding:2px 9px;margin-right:8px}
+</style></head><body>
+<h1>RC Customer — three directions for Home → Menu</h1>
+<p class="sub">Green brand kept (#69bf70 fills, #2E7D32 text). Dish names, prices and times are placeholders. Photos are the existing app assets.</p>
+<div class="row">
+
+<div class="col"><div class="label">A · Polished original</div><div class="note">Same structure and flow you have today. Text is live (not baked into the photos), meal tabs show their time window, banners get a readable gradient.</div>
+<div class="phone A"><div class="status"><span>9:41</span><span>●●●</span></div><div class="scroll">
+<h2>Good morning</h2><div class="hi">Colombo 05 · Delivering 7:30 – 8:30</div>
+<div class="seg"><div class="on">Breakfast<small>open</small></div><div>Lunch<small>from 10:00</small></div><div>Dinner<small>from 3:00</small></div></div>
+<div class="banner" style="background-image:url(veg.jpg)"><div class="pill">8 items</div><div class="t"><b><span class="dot" style="background:#69bf70"></span>Vegetarian</b><span>Dhal, sambols, string hoppers</span></div></div>
+<div class="banner" style="background-image:url(nonveg.jpg)"><div class="pill">6 items</div><div class="t"><b><span class="dot" style="background:#C0392B"></span>Non-Vegetarian</b><span>Chicken, fish, egg dishes</span></div></div>
+</div><div class="fab">🛒<i>2</i></div><div class="tabbar"><div class="on"><span class="ico"></span>Home</div><div><span class="ico"></span>Orders</div><div><span class="ico"></span>Pay</div><div><span class="ico"></span>Alerts</div><div><span class="ico"></span>Me</div></div></div></div>
+
+<div class="col"><div class="label">B · Today's table (editorial)</div><div class="note">Warm cream ground, a serif display face, a deep-green hero that says what's open and when it closes. Veg / non-veg become tall tiles. Most distinctive.</div>
+<div class="phone B"><div class="status"><span>9:41</span><span>●●●</span></div><div class="scroll">
+<h2>Today's table</h2><div class="date">Saturday · 26 December</div>
+<div class="hero"><div class="k">Open now · Breakfast</div><b>Order before 6:30 am</b><p>Delivered 7:30 – 8:30 to Colombo 05</p><div class="bar"><i></i></div><div class="cd">1 h 20 min left to order</div></div>
+<div class="meals"><div class="on">Breakfast<small>7:30</small></div><div>Lunch<small>12:30</small></div><div>Dinner<small>7:00</small></div></div>
+<div class="tiles"><div class="tile" style="background-image:url(veg.jpg);background-position:30% 50%"><div class="t"><b>Vegetarian</b>8 dishes</div></div><div class="tile" style="background-image:url(nonveg.jpg);background-position:35% 50%"><div class="t"><b>Non-veg</b>6 dishes</div></div></div>
+</div><div class="tabbar"><div class="on"><span class="ico"></span>Home</div><div><span class="ico"></span>Orders</div><div><span class="ico"></span>Pay</div><div><span class="ico"></span>Alerts</div><div><span class="ico"></span>Me</div></div></div></div>
+
+<div class="col"><div class="label">C · Menu-first</div><div class="note">Skips the banner step: dishes are on Home with a veg / non-veg switch and add-to-cart inline. One tap fewer to order; a "View cart" bar replaces the floating button.</div>
+<div class="phone C"><div class="status"><span>9:41</span><span>●●●</span></div><div class="scroll">
+<h2>Today's menu</h2><div class="loc">Colombo 05 · Delivering 7:30 – 8:30</div>
+<div class="chips"><div class="on">Breakfast</div><div>Lunch</div><div>Dinner</div></div>
+<div class="toggle"><span class="on">Vegetarian</span><span>Non-veg</span></div>
+<div class="closes">Order before 6:30 am · 1 h 20 min left</div>
+<div class="dish"><div class="im" style="background-image:url(veg.jpg);background-position:45% 30%"></div><div class="tx"><b>Parippu &amp; string hoppers</b><span>Dhal curry, pol sambol, 6 hoppers</span><em>Rs 450</em></div><div class="step">− 2 +</div></div>
+<div class="dish"><div class="im" style="background-image:url(veg.jpg);background-position:10% 20%"></div><div class="tx"><b>Vegetable roti plate</b><span>Two rotis, mixed vegetable curry</span><em>Rs 380</em></div><div class="add">Add</div></div>
+<div class="dish"><div class="im" style="background-image:url(veg.jpg);background-position:90% 80%"></div><div class="tx"><b>Milk rice &amp; lunu miris</b><span>Kiribath, onion sambol</span><em>Rs 400</em></div><div class="add">Add</div></div>
+</div><div class="cartbar"><span><i>2</i>View cart</span><span>Rs 900</span></div><div class="tabbar"><div class="on"><span class="ico"></span>Home</div><div><span class="ico"></span>Orders</div><div><span class="ico"></span>Pay</div><div><span class="ico"></span>Alerts</div><div><span class="ico"></span>Me</div></div></div></div>
+
+</div></body></html>
