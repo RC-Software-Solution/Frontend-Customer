@@ -1,11 +1,12 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { View, FlatList, TouchableOpacity, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { addToCart, clearCart } from '@/store/cartSlice';
 import { FoodItem } from '@/services/types/api.types';
-import { MealType, MEAL_TYPES, buildTabs, mealLabel } from '@/services/menu/todayMenu';
+import { MealType, MEAL_TYPES, buildTabs, formatClock, mealLabel } from '@/services/menu/todayMenu';
+import { DishSheet } from '@/components/menu/DishSheet';
 import { MealOrderingCard } from '@/components/menu/MealOrderingCard';
 import MenuRow from '@/components/menu/MenuRow';
 import { useScreenPadding } from '@/components/ui/Screen';
@@ -39,7 +40,7 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
   const totalAmount = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
   const handleAdd = useCallback(
-    (foodItem: FoodItem) => {
+    (foodItem: FoodItem, onAdded?: () => void) => {
       if (!tab?.orderable) return;
       const item = {
         id: String(foodItem.id),
@@ -59,6 +60,7 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
       const other = cartItems.find((i) => i.meal_time !== meal);
       if (!other) {
         dispatch(addToCart(item));
+        onAdded?.();
         return;
       }
       Alert.alert(
@@ -71,6 +73,7 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
             onPress: () => {
               dispatch(clearCart());
               dispatch(addToCart(item));
+              onAdded?.();
             },
           },
         ]
@@ -78,6 +81,18 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
     },
     [tab, veg, meal, cartItems, dispatch]
   );
+
+  // The dish whose details are up. It stays set while the panel fades out, and is looked up so it follows a menu refresh.
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [sheetUp, setSheetUp] = useState(false);
+  const opened = items.find((i) => i.id === openId);
+  const openDish = useCallback((food: FoodItem) => {
+    setOpenId(food.id);
+    setSheetUp(true);
+  }, []);
+  const addFromRow = useCallback((food: FoodItem) => handleAdd(food), [handleAdd]);
+  const session = menu?.sessions[meal];
+  const unavailable = tab?.orderable ? null : session?.state === 'upcoming' ? `Opens at ${formatClock(session.start_time)}` : 'Closed for today';
 
   const quantityOf = (food: FoodItem) =>
     cartItems.find((i) => i.name === food.name && i.meal_time === meal)?.quantity ?? 0;
@@ -109,8 +124,9 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
-          <MenuRow item={item} quantity={quantityOf(item)} disabled={!tab?.orderable} onAdd={handleAdd} />
+          <MenuRow item={item} quantity={quantityOf(item)} orderable={!!tab?.orderable} onAdd={addFromRow} onOpen={openDish} />
         )}
+        ItemSeparatorComponent={Separator}
         ListEmptyComponent={
           <View style={styles.empty}>
             <EmptyState icon="restaurant-outline" title="No items" />
@@ -118,6 +134,17 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
         }
       />
       )}
+
+      {opened ? (
+        <DishSheet
+          visible={sheetUp}
+          item={opened}
+          quantity={quantityOf(opened)}
+          unavailable={unavailable}
+          onAdd={() => handleAdd(opened, () => setSheetUp(false))}
+          onClose={() => setSheetUp(false)}
+        />
+      ) : null}
 
       {totalQuantity > 0 ? (
         <View style={{ paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: padding.paddingBottom }}>
@@ -145,10 +172,13 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
   );
 };
 
+const Separator = () => <View style={useStyles().separator} />;
+
 const useStyles = makeStyles(({ color }) => ({
   container: { flex: 1, backgroundColor: color.bg },
   sub: { marginTop: -space.sm, marginHorizontal: space.md + space.xs, marginBottom: space.md },
-  list: { paddingHorizontal: space.md, paddingBottom: space.md },
+  separator: { height: 1, backgroundColor: color.border },
+  list: { paddingHorizontal: space.md + space.xs, paddingBottom: space.md },
   empty: { marginTop: space.xl },
   bar: {
     minHeight: 54,
