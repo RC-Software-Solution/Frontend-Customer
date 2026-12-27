@@ -67,6 +67,7 @@ const mount = async (m: TodayMenu) => {
 };
 
 const openTab = async (name: string) => fireEvent.press(screen.getByText(name));
+const selected = (name: RegExp) => screen.getByRole('button', { name }).props.accessibilityState.selected;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -84,29 +85,51 @@ afterEach(() => {
 });
 
 describe("today's tabs", () => {
-  it('each tab says whether its session is open, upcoming, closed or not published', async () => {
+  it('only the open meal has a dot, the times are not repeated in the tabs, and Home starts on the open meal', async () => {
     await mount(menu({
       breakfast: session('breakfast', 'closed'),
       lunch: session('lunch', 'open', { start_time: '11:00:00', end_time: '14:00:00' }),
       dinner: session('dinner', 'upcoming', { start_time: '18:00:00', end_time: '21:30:00' }),
     }));
-    expect(screen.getByText('Closed')).toBeTruthy();
-    expect(screen.getByText('Open now')).toBeTruthy();
-    expect(screen.getByText('Opens 6:00 PM')).toBeTruthy();
+    expect(screen.getByTestId('open-lunch')).toBeTruthy();
+    expect(screen.queryByTestId('open-breakfast')).toBeNull();
+    expect(screen.queryByTestId('open-dinner')).toBeNull();
+    expect(screen.queryByText(/6:00 PM/)).toBeNull();
+    expect(selected(/^Lunch, open now$/)).toBe(true);
+    expect(screen.getByText('Order before 2:00 PM')).toBeTruthy();
+  });
+
+  it('a refresh does not move the customer off the meal they chose', async () => {
+    const { AppState } = require('react-native');
+    const listeners: Array<(state: string) => void> = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, cb: (s: string) => void) => {
+      listeners.push(cb);
+      return { remove() {} };
+    }) as any);
+    await mount(menu({ breakfast: session('breakfast', 'open'), dinner: session('dinner', 'upcoming') }));
+    await openTab('Dinner');
+    await act(async () => listeners.forEach((l) => l('active')));
+    expect(menuSvc.getTodaysMenu).toHaveBeenCalledTimes(2);
+    expect(selected(/^Dinner$/)).toBe(true);
+  });
+
+  it("counts down on the server's clock, whatever the phone's says", async () => {
+    await mount(menu({ breakfast: session('breakfast', 'open') })); // now 02:00Z, closes 04:00Z
+    expect(screen.getByText('2 h left')).toBeTruthy();
   });
 
   it('an unpublished meal shows an empty tab with a message, and no menu sections', async () => {
     // Sunday/Monday: lunch is published for today, breakfast is not
     await mount(menu({ lunch: session('lunch', 'open') }));
-    expect(screen.getAllByText('No menu')).toHaveLength(2); // breakfast and dinner
-    expect(screen.getByText('No breakfast menu has been published for today.')).toBeTruthy();
+    await openTab('Breakfast');
+    expect(screen.getByText('No breakfast menu today')).toBeTruthy();
     expect(screen.queryByText('Choose your preference')).toBeNull();
     expect(screen.queryByLabelText('Open Vegetarian Items')).toBeNull();
   });
 
-  it('an open session has no banner and shows the banner count pills', async () => {
+  it('an open session says so and shows its dish counts', async () => {
     await mount(menu({ breakfast: session('breakfast', 'open') }));
-    expect(screen.queryByText(/Ordering (opens|closed)/)).toBeNull();
+    expect(screen.getByText('Open now')).toBeTruthy();
     expect(screen.getByLabelText('Open Vegetarian Items')).toBeTruthy();
     expect(screen.getAllByText('1 item')).toHaveLength(2); // the count pills: 1 veg, 1 non-veg
   });
@@ -114,25 +137,26 @@ describe("today's tabs", () => {
   it('an upcoming session explains when it opens and still lists its items', async () => {
     await mount(menu({ dinner: session('dinner', 'upcoming', { start_time: '18:00:00' }) }));
     await openTab('Dinner');
-    expect(screen.getByText('Ordering opens today at 6:00 PM.')).toBeTruthy();
+    expect(screen.getByText('Opens at 6:00 PM')).toBeTruthy();
     expect(screen.getByLabelText('Open Vegetarian Items')).toBeTruthy();
     expect(screen.getAllByText('1 item')).toHaveLength(2);
   });
 
   it('a closed session explains when it closed', async () => {
     await mount(menu({ breakfast: session('breakfast', 'closed', { end_time: '09:30:00' }) }));
-    expect(screen.getByText('Ordering closed today at 9:30 AM.')).toBeTruthy();
+    expect(screen.getByText('Ordering ended at 9:30 AM')).toBeTruthy();
   });
 
-  it('switching tabs switches the banner', async () => {
+  it('switching tabs switches the card', async () => {
     await mount(menu({
       breakfast: session('breakfast', 'closed'),
       dinner: session('dinner', 'upcoming', { start_time: '18:00:00' }),
     }));
-    expect(screen.getByText(/Ordering closed today/)).toBeTruthy();
+    await openTab('Breakfast');
+    expect(screen.getByText('Closed for today')).toBeTruthy();
     await openTab('Dinner');
-    expect(screen.queryByText(/Ordering closed today/)).toBeNull();
-    expect(screen.getByText('Ordering opens today at 6:00 PM.')).toBeTruthy();
+    expect(screen.queryByText('Closed for today')).toBeNull();
+    expect(screen.getByText('Opens at 6:00 PM')).toBeTruthy();
   });
 });
 
@@ -180,7 +204,7 @@ describe('ordering from a tab', () => {
     // the window closes while the app is in the background; coming back refreshes the menu
     menuSvc.getTodaysMenu.mockResolvedValue(menu({ breakfast: session('breakfast', 'closed') }));
     await act(async () => listeners.forEach((l) => l('active')));
-    expect(await screen.findByText('Closed')).toBeTruthy();
+    expect(await screen.findByText('Closed for today')).toBeTruthy();
     expect(store.getState().menu.menu?.sessions.breakfast?.state).toBe('closed');
   });
 });

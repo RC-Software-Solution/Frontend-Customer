@@ -1,4 +1,4 @@
-import { buildTabs, nextTransitionMs, formatClock, colomboToday, longDate } from '../menu/todayMenu';
+import { buildTabs, formatLeft, startMeal, nextTransitionMs, formatClock, colomboToday, longDate } from '../menu/todayMenu';
 import { TodayMenu, TodaySession } from '../types/api.types';
 
 const food = (id: number, meal_type: 'veg' | 'non-veg' | 'other', name = `Food ${id}`) =>
@@ -41,7 +41,6 @@ describe('buildTabs', () => {
     expect(t.state).toBe('open');
     expect(t.orderable).toBe(true);
     expect(t.banner).toBeNull();
-    expect(t.hint).toBe('Open now');
     expect(t.veg.map((f) => f.id)).toEqual([1]);
     expect(t.nonVeg.map((f) => f.id)).toEqual([2]);
     expect(t.sessionDate).toBe('2026-10-11');
@@ -52,7 +51,6 @@ describe('buildTabs', () => {
     const t = buildTabs(menu({ dinner: session({ meal_time: 'dinner', state: 'upcoming', start_time: '18:00:00', items }) })).dinner;
     expect(t.state).toBe('upcoming');
     expect(t.orderable).toBe(false);
-    expect(t.hint).toBe('Opens 6:00 PM');
     expect(t.banner).toBe('Ordering opens today at 6:00 PM.');
     expect(t.veg).toHaveLength(1); // still listed, shown disabled
   });
@@ -115,4 +113,25 @@ describe('colomboToday', () => {
 it('longDate names the day of the given date, whatever the phone timezone', () => {
   expect(longDate('2026-12-26')).toBe('Saturday · 26 December');
   expect(longDate('2027-01-01')).toBe('Friday · 1 January');
+});
+
+describe('startMeal', () => {
+  const s = (meal_time: TodaySession['meal_time'], state: TodaySession['state']) => session({ meal_time, state });
+
+  it('is the meal that is open now', () => {
+    expect(startMeal(menu({ breakfast: s('breakfast', 'closed'), lunch: s('lunch', 'open'), dinner: s('dinner', 'upcoming') }))).toBe('lunch');
+  });
+  it('is the next to open when none is open', () => {
+    expect(startMeal(menu({ breakfast: s('breakfast', 'closed'), lunch: s('lunch', 'upcoming'), dinner: s('dinner', 'upcoming') }))).toBe('lunch');
+  });
+  it('is the last published meal once all are closed, and breakfast when there is no menu', () => {
+    expect(startMeal(menu({ breakfast: s('breakfast', 'closed'), lunch: s('lunch', 'closed') }))).toBe('lunch');
+    expect(startMeal(menu({}))).toBe('breakfast');
+  });
+});
+
+it('formatLeft rounds up to whole minutes', () => {
+  expect(formatLeft(84 * 60_000)).toBe('1 h 24 min');
+  expect(formatLeft(120 * 60_000)).toBe('2 h');
+  expect(formatLeft(5_000)).toBe('1 min');
 });

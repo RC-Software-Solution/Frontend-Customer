@@ -7,12 +7,12 @@ import { setMenu } from '@/store/menuSlice';
 import { RootState } from '@/store';
 import { menuService, useAuth } from '@/services';
 import { useScreenFocusEffect } from '@/services/hooks/useScreenFocusEffect';
-import { MealType, MEAL_TYPES, buildTabs, formatClock, longDate, nextTransitionMs } from '@/services/menu/todayMenu';
+import { MealType, MEAL_TYPES, buildTabs, formatClock, longDate, nextTransitionMs, startMeal } from '@/services/menu/todayMenu';
 import { useScreenPadding, StatusBarScrim } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/AppText';
-import { LiveDot } from '@/components/ui/LiveDot';
 import { ScreenTitle } from '@/components/ui/ScreenTitle';
 import { MealTabs } from '@/components/menu/MealTabs';
+import { OrderingCard } from '@/components/menu/OrderingCard';
 import { PhotoCard } from '@/components/menu/PhotoCard';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
@@ -21,9 +21,10 @@ import { space, radius, shadow } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 const CART_FAB_SIZE = 56;
+const mealLabel = (meal: MealType) => meal.charAt(0).toUpperCase() + meal.slice(1);
 
 const HomeScreen = () => {
-  const { color, status } = useTheme();
+  const { color } = useTheme();
   const styles = useStyles();
   const { isAuthenticated } = useAuth();
   const [activeButton, setActiveButton] = useState<MealType>('breakfast');
@@ -42,6 +43,9 @@ const HomeScreen = () => {
   // session upcoming/open/closed). Other days are never shown.
   const tabs = useMemo(() => (menu ? buildTabs(menu) : null), [menu]);
 
+  // How far the server's clock is ahead of this phone's, so the countdown is right on a phone with the wrong time
+  const clockAhead = useMemo(() => (menu ? Date.parse(menu.now) - Date.now() : 0), [menu]);
+
   const loadMenuData = useCallback(async () => {
     if (!isAuthenticated) {
       setLoading(false);
@@ -50,7 +54,10 @@ const HomeScreen = () => {
     try {
       // spinner only for the first load; later refreshes update quietly
       if (!hasLoaded.current) setLoading(true);
-      dispatch(setMenu(await menuService.getTodaysMenu()));
+      const today = await menuService.getTodaysMenu();
+      // only the first load picks the meal; after that it is the customer's choice
+      if (!hasLoaded.current) setActiveButton(startMeal(today));
+      dispatch(setMenu(today));
       hasLoaded.current = true;
       alerted.current = false;
       setLoadError(null);
@@ -128,25 +135,25 @@ const HomeScreen = () => {
     }
 
     const tab = tabs[activeButton];
-    const closes = menu?.sessions[activeButton]?.end_time;
+    const session = menu?.sessions[activeButton];
+    const until = session && (tab.state === 'open' ? session.closes_at : session.opens_at);
 
     return (
       <View style={{ paddingTop: padding.paddingTop }}>
         <ScreenTitle eyebrow={menu ? longDate(menu.date) : undefined} title="RC Caterings" />
         <MealTabs
-          tabs={MEAL_TYPES.map((meal) => ({ key: meal, label: meal.charAt(0).toUpperCase() + meal.slice(1), hint: tabs[meal].hint }))}
+          tabs={MEAL_TYPES.map((meal) => ({ key: meal, label: mealLabel(meal), open: tabs[meal].state === 'open' }))}
           selected={activeButton}
           onSelect={setActiveButton}
         />
 
-        {tab.state === 'open' && closes ? <LiveDot text={`Open · order before ${formatClock(closes)}`} /> : null}
-        {tab.banner ? (
-          <View style={styles.banner}>
-            <AppText variant="caption" weight="bold" style={{ color: status.pending.fg }}>
-              {tab.banner}
-            </AppText>
-          </View>
-        ) : null}
+        <OrderingCard
+          state={tab.state}
+          meal={mealLabel(activeButton)}
+          opens={session ? formatClock(session.start_time) : undefined}
+          closes={session ? formatClock(session.end_time) : undefined}
+          until={until ? Date.parse(until) - clockAhead : undefined}
+        />
 
         {tab.state === 'empty' ? null : (
           <View style={{ gap: space.md }}>
@@ -199,17 +206,10 @@ const HomeScreen = () => {
   );
 };
 
-const useStyles = makeStyles(({ color, status }) => ({
+const useStyles = makeStyles(({ color }) => ({
   page: { flex: 1, backgroundColor: color.bg },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 100 },
   loadingText: { marginTop: 10 },
-  banner: {
-    marginHorizontal: space.md,
-    marginBottom: space.md,
-    padding: space.md,
-    borderRadius: radius.ctl,
-    backgroundColor: status.pending.bg,
-  },
   cart: {
     position: 'absolute',
     right: space.md,

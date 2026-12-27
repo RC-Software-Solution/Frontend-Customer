@@ -18,8 +18,6 @@ export type TabView = {
   sessionDate: string | null;
   veg: FoodItem[];
   nonVeg: FoodItem[];
-  /** short text under the tab title */
-  hint: string;
   /** explanation shown above the items when ordering isn't possible */
   banner: string | null;
 };
@@ -64,7 +62,6 @@ export function buildTabs(menu: TodayMenu): Record<MealType, TabView> {
         sessionDate: null,
         veg: [],
         nonVeg: [],
-        hint: 'No menu',
         banner: `No ${label(meal).toLowerCase()} menu has been published for today.`,
       };
       continue;
@@ -79,21 +76,34 @@ export function buildTabs(menu: TodayMenu): Record<MealType, TabView> {
     };
 
     if (session.state === 'open') {
-      tabs[meal] = { ...base, state: 'open', hint: 'Open now', banner: null };
+      tabs[meal] = { ...base, state: 'open', banner: null };
     } else if (session.state === 'upcoming') {
       const opens = formatClock(session.start_time);
-      tabs[meal] = { ...base, state: 'upcoming', hint: `Opens ${opens}`, banner: `Ordering opens today at ${opens}.` };
+      tabs[meal] = { ...base, state: 'upcoming', banner: `Ordering opens today at ${opens}.` };
     } else {
       tabs[meal] = {
         ...base,
         state: 'closed',
-        hint: 'Closed',
         banner: `Ordering closed today at ${formatClock(session.end_time)}.`,
       };
     }
   }
   return tabs;
 }
+
+/** The meal Home starts on: the one open now, else the next to open, else the last one published today. */
+export function startMeal(menu: TodayMenu): MealType {
+  const inState = (state?: string) => MEAL_TYPES.filter((m) => menu.sessions[m] && (!state || menu.sessions[m]?.state === state));
+  return inState('open')[0] ?? inState('upcoming')[0] ?? inState().pop() ?? 'breakfast';
+}
+
+/** 5040000 -> '1 h 24 min', rounded up so the last minute reads '1 min' */
+export const formatLeft = (ms: number): string => {
+  const total = Math.ceil(ms / 60_000);
+  const h = Math.floor(total / 60);
+  const min = total % 60;
+  return [h && `${h} h`, min && `${min} min`].filter(Boolean).join(' ');
+};
 
 /**
  * Milliseconds (by the server's clock) until something on screen changes: a session opens,
