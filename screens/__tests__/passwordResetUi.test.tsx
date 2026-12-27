@@ -5,7 +5,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import ForgotPasswordScreen from '../auth/forgotPassword/forgotPassword.screen';
 import ResetPasswordScreen from '../auth/resetPassword/resetPassword.screen';
 import { authService } from '@/services/instances';
-import { color } from '@/theme';
+import { themes } from '@/theme';
+
+const { color } = themes.light;
 
 jest.mock('@/services/instances', () => ({
   authService: { forgotPassword: jest.fn(), resetPassword: jest.fn() },

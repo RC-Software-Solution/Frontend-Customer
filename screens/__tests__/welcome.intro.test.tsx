@@ -3,7 +3,9 @@ import { StyleSheet } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import WelcomeIntroScreen from '../welcome/welcome.intro';
-import { color } from '@/theme';
+import { themes } from '@/theme';
+
+const { color } = themes.light;
 
 const mockMarkIntroSeen = jest.fn();
 jest.mock('@/services', () => ({ useAuth: () => ({ markIntroSeen: mockMarkIntroSeen }) }));
@@ -22,10 +24,10 @@ describe('Welcome intro screen', () => {
     expect(screen.getByText('Next')).toBeTruthy();
   });
 
-  it('sets the slide head and title in Nunito bold', async () => {
+  it('sets the slide head and title in Inter bold', async () => {
     await render(<WelcomeIntroScreen />);
-    expect(StyleSheet.flatten(screen.getAllByText('RC Caterings')[0].props.style).fontFamily).toBe('Nunito_700Bold');
-    expect(StyleSheet.flatten(screen.getByText('Welcome').props.style).fontFamily).toBe('Nunito_700Bold');
+    expect(StyleSheet.flatten(screen.getAllByText('RC Caterings')[0].props.style).fontFamily).toBe('Inter_700Bold');
+    expect(StyleSheet.flatten(screen.getByText('Welcome').props.style).fontFamily).toBe('Inter_700Bold');
   });
 
   it('reaches Done after two Next presses and Done marks the intro seen and opens sign-up', async () => {

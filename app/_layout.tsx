@@ -13,7 +13,12 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { AppButton } from '@/components/ui/AppButton';
 import { VersionGate } from '@/components/VersionGate';
 import { useOtaUpdates } from '@/services/updates/ota';
-import { useFonts, Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+// Weight by weight: the package's index would bundle all 18 font files.
+import { useFonts } from '@expo-google-fonts/inter/useFonts';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { initSentry, reportError } from '@/services/monitoring/sentry';
 
 // Error and crash reporting, before anything renders. Does nothing unless EXPO_PUBLIC_SENTRY_DSN was set at build time.
@@ -24,7 +29,8 @@ SplashScreen.preventAutoHideAsync();
 
 const RootNavigator = () => {
   const { isAuthenticated, loading, hasSeenIntro } = useAuth();
-  const [fontsLoaded, fontError] = useFonts({ Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold });
+  const { color } = useTheme();
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold });
   // A font failure must not trap the user on the splash screen: fall back to the system font.
   const ready = !loading && (fontsLoaded || !!fontError);
 
@@ -39,7 +45,7 @@ const RootNavigator = () => {
   // route of this Stack there ({ name }), not a link: with a link, or with none, the screen stayed blank after
   // signing in, because index's <Redirect> no longer runs when the guard sends the user back to it.
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
       <Stack.Screen name="index" />
 
       <Stack.Protected
@@ -66,9 +72,19 @@ const RootNavigator = () => {
   );
 }
 
-// Replaces the whole tree after a render error, so it must not need the providers (they may be what failed).
+// Replaces the whole tree after a render error, so it must not need the app's providers (they may be what failed);
+// it brings its own ThemeProvider, which only reads the saved light/dark choice.
 // "Sign out" is the way out of a crash that repeats for the saved session on every launch.
-export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  return (
+    <ThemeProvider>
+      <CrashScreen {...props} />
+    </ThemeProvider>
+  );
+}
+
+function CrashScreen({ error, retry }: ErrorBoundaryProps) {
+  const { color } = useTheme();
   useEffect(() => {
     SplashScreen.hideAsync(); // the error may have happened before the splash was hidden
   }, []);
@@ -86,7 +102,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   };
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
+    <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: color.bg }}>
       <EmptyState
         tone="error"
         icon="alert-circle-outline"
@@ -105,13 +121,15 @@ const RootLayout = () => {
   return (
     <SafeAreaProvider>
       {/* Outside the store and auth: an unsupported version is blocked whether or not anyone is signed in. */}
-      <VersionGate>
-        <Provider store={store}>
-          <AuthProvider>
-            <RootNavigator />
-          </AuthProvider>
-        </Provider>
-      </VersionGate>
+      <ThemeProvider>
+        <VersionGate>
+          <Provider store={store}>
+            <AuthProvider>
+              <RootNavigator />
+            </AuthProvider>
+          </Provider>
+        </VersionGate>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 };

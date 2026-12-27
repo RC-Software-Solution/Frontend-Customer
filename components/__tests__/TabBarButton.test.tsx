@@ -3,19 +3,24 @@ import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import TabBarButton from '../tabBarButton/tabBarButton';
 import { ThemeProvider, DefaultTheme } from 'expo-router/react-navigation';
-import { color } from '@/theme';
+import { themes } from '@/theme';
+
+const { color } = themes.light;
 
 // PlatformPressable reads the navigation theme.
 const renderBtn = (ui: React.ReactElement) => render(<ThemeProvider value={DefaultTheme}>{ui}</ThemeProvider>);
 
 const base = { onPress: jest.fn(), onLongPress: jest.fn(), routeName: 'index', label: 'Home' };
 
-test('the label is visible whether the tab is focused or not', async () => {
-  const first = await renderBtn(<TabBarButton {...base} isFocused />);
-  expect(screen.getByText('Home')).toBeVisible();
+test('the current tab shows a larger icon without its name; the others show the short name', async () => {
+  const first = await renderBtn(<TabBarButton {...base} label="Notifications" shortLabel="Alerts" isFocused />);
+  expect(screen.queryByText('Alerts')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Notifications' })).toBeOnTheScreen();
   await first.unmount();
-  await renderBtn(<TabBarButton {...base} isFocused={false} />);
-  expect(screen.getByText('Home')).toBeVisible();
+  await renderBtn(<TabBarButton {...base} label="Notifications" shortLabel="Alerts" isFocused={false} />);
+  expect(screen.getByText('Alerts')).toBeVisible();
+  expect(screen.queryByText('Notifications')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Notifications' })).toBeOnTheScreen();
 });
 
 test('only the focused tab is selected, and it is a labelled button', async () => {
@@ -50,10 +55,7 @@ test('no badge, and a plain label, when the count is 0', async () => {
   expect(screen.queryByLabelText(/unread/, hidden)).toBeNull();
 });
 
-test('label colour: onBrand when focused, muted otherwise', async () => {
-  const { unmount } = await renderBtn(<TabBarButton {...base} isFocused />);
-  expect(StyleSheet.flatten(screen.getByText('Home').props.style).color).toBe(color.onBrand);
-  await unmount();
+test('an idle label is muted', async () => {
   await renderBtn(<TabBarButton {...base} isFocused={false} />);
   expect(StyleSheet.flatten(screen.getByText('Home').props.style).color).toBe(color.muted);
 });

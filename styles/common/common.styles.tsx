@@ -1,11 +1,12 @@
-import { StyleSheet } from "react-native";
-import { color, radius, space } from "@/theme";
-export const commonStyles = StyleSheet.create({
+import { radius, space } from "@/theme";
+import { makeStyles } from "@/theme/ThemeProvider";
+
+export const useCommonStyles = makeStyles(({ color }) => ({
     dotStyle: {
         backgroundColor: color.border,
         width: 8,
         height: 8,
-        borderRadius: radius.pill,
+        borderRadius: 4,
         marginHorizontal: space.xs,
         bottom: 24,
     },
@@ -13,7 +14,7 @@ export const commonStyles = StyleSheet.create({
         backgroundColor: color.brand,
         width: 8,
         height: 8,
-        borderRadius: radius.pill,
+        borderRadius: 4,
         marginHorizontal: space.xs,
         bottom: 24,
     },
@@ -35,11 +36,11 @@ export const commonStyles = StyleSheet.create({
         width: '80%',
         maxWidth: 360,
         minHeight: 56,
-        borderRadius: radius.pill,
+        borderRadius: radius.ctl,
         alignSelf: 'center',
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: space.xl,
     },
 
-});
+}));

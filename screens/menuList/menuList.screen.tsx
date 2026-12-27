@@ -1,19 +1,21 @@
-import React, { useCallback, useMemo } from 'react';
-import { View, FlatList, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React, { useCallback, useMemo, useState } from 'react';
+import { View, FlatList, TouchableOpacity, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { addToCart, clearCart } from '@/store/cartSlice';
 import { FoodItem } from '@/services/types/api.types';
-import { MealType, MEAL_TYPES, buildTabs } from '@/services/menu/todayMenu';
+import { MealType, MEAL_TYPES, buildTabs, formatClock, mealLabel } from '@/services/menu/todayMenu';
+import { DishSheet } from '@/components/menu/DishSheet';
+import { MealOrderingCard } from '@/components/menu/MealOrderingCard';
 import MenuRow from '@/components/menu/MenuRow';
 import { useScreenPadding } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/AppText';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { color, radius, shadow, space, status } from '@/theme';
-
-const label = (meal: string) => meal.charAt(0).toUpperCase() + meal.slice(1);
+import { BackRow } from '@/components/ui/BackRow';
+import { ScreenTitle } from '@/components/ui/ScreenTitle';
+import { radius, space } from '@/theme';
+import { makeStyles } from '@/theme/ThemeProvider';
 
 type Param = string | string[] | undefined;
 
@@ -24,6 +26,7 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
   const meal: MealType = MEAL_TYPES.includes(rawMeal as MealType) ? (rawMeal as MealType) : 'breakfast';
   const kind = first(params.kind) === 'nonveg' ? 'nonveg' : 'veg';
 
+  const styles = useStyles();
   const padding = useScreenPadding({ gutters: false });
   const dispatch = useDispatch();
   const cartItems = useSelector((state: RootState) => state.cart.items);
@@ -37,7 +40,7 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
   const totalAmount = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
   const handleAdd = useCallback(
-    (foodItem: FoodItem) => {
+    (foodItem: FoodItem, onAdded?: () => void) => {
       if (!tab?.orderable) return;
       const item = {
         id: String(foodItem.id),
@@ -57,11 +60,12 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
       const other = cartItems.find((i) => i.meal_time !== meal);
       if (!other) {
         dispatch(addToCart(item));
+        onAdded?.();
         return;
       }
       Alert.alert(
         'Start a new cart?',
-        `Your cart has ${label(other.meal_time)} items. An order can only hold one meal, so adding this will clear it.`,
+        `Your cart has ${mealLabel(other.meal_time as MealType)} items. An order can only hold one meal, so adding this will clear it.`,
         [
           { text: 'Keep cart', style: 'cancel' },
           {
@@ -69,6 +73,7 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
             onPress: () => {
               dispatch(clearCart());
               dispatch(addToCart(item));
+              onAdded?.();
             },
           },
         ]
@@ -77,44 +82,30 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
     [tab, veg, meal, cartItems, dispatch]
   );
 
+  // The dish whose details are up. It stays set while the panel fades out, and is looked up so it follows a menu refresh.
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [sheetUp, setSheetUp] = useState(false);
+  const opened = items.find((i) => i.id === openId);
+  const openDish = useCallback((food: FoodItem) => {
+    setOpenId(food.id);
+    setSheetUp(true);
+  }, []);
+  const addFromRow = useCallback((food: FoodItem) => handleAdd(food), [handleAdd]);
+  const session = menu?.sessions[meal];
+  const unavailable = tab?.orderable ? null : session?.state === 'upcoming' ? `Opens at ${formatClock(session.start_time)}` : 'Closed for today';
+
   const quantityOf = (food: FoodItem) =>
     cartItems.find((i) => i.name === food.name && i.meal_time === meal)?.quantity ?? 0;
 
   return (
     <View style={[styles.container, { paddingTop: padding.paddingTop }]}>
-      <View style={styles.headerRow}>
-        <TouchableOpacity
-          style={styles.iconButton}
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="arrow-back" size={28} color={color.ink} />
-        </TouchableOpacity>
-        <View style={styles.titles}>
-          <AppText variant="h2" weight="bold" numberOfLines={1}>
-            {veg ? 'Vegetarian' : 'Non-Vegetarian'} Items ({items.length})
-          </AppText>
-          <AppText variant="caption" tone="muted">
-            {label(meal)}, today
-          </AppText>
-        </View>
-      </View>
+      <BackRow onPress={() => router.back()} />
+      <ScreenTitle title={`${veg ? 'Vegetarian' : 'Non-Vegetarian'} Items (${items.length})`} />
+      <AppText variant="caption" tone="muted" style={styles.sub}>
+        {mealLabel(meal)}, today
+      </AppText>
 
-      {tab?.state === 'open' ? (
-        <View style={[styles.strip, { backgroundColor: color.brandSoft }]}>
-          <Ionicons name="time-outline" size={18} color={color.brandStrong} />
-          <AppText variant="caption" weight="bold" tone="brand">
-            {label(meal)} is open now
-          </AppText>
-        </View>
-      ) : tab?.banner ? (
-        <View style={[styles.strip, { backgroundColor: status.pending.bg }]}>
-          <AppText variant="caption" weight="bold" style={{ color: status.pending.fg }}>
-            {tab.banner}
-          </AppText>
-        </View>
-      ) : null}
+      <MealOrderingCard meal={meal} />
 
       {menu === null ? (
         <View style={styles.empty}>
@@ -133,15 +124,27 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
-          <MenuRow item={item} quantity={quantityOf(item)} disabled={!tab?.orderable} onAdd={handleAdd} />
+          <MenuRow item={item} quantity={quantityOf(item)} orderable={!!tab?.orderable} onAdd={addFromRow} onOpen={openDish} />
         )}
+        ItemSeparatorComponent={Separator}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <EmptyState icon="restaurant-outline" title="No items" message={tab?.banner ?? undefined} />
+            <EmptyState icon="restaurant-outline" title="No items" />
           </View>
         }
       />
       )}
+
+      {opened ? (
+        <DishSheet
+          visible={sheetUp}
+          item={opened}
+          quantity={quantityOf(opened)}
+          unavailable={unavailable}
+          onAdd={() => handleAdd(opened, () => setSheetUp(false))}
+          onClose={() => setSheetUp(false)}
+        />
+      ) : null}
 
       {totalQuantity > 0 ? (
         <View style={{ paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: padding.paddingBottom }}>
@@ -149,11 +152,17 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
             style={styles.bar}
             onPress={() => router.push('/(routes)/cart')}
             accessibilityRole="button"
+            accessibilityLabel={`View cart (${totalQuantity}) Rs. ${totalAmount.toFixed(2)}`}
           >
-            <AppText variant="body" weight="bold" tone="inverse">
-              View cart ({totalQuantity})
+            <View style={styles.disc}>
+              <AppText variant="caption" weight="bold" tone="onBrand" numberOfLines={1} adjustsFontSizeToFit>
+                {totalQuantity}
+              </AppText>
+            </View>
+            <AppText weight="bold" tone="onInk" style={{ flex: 1 }}>
+              View cart
             </AppText>
-            <AppText variant="body" weight="bold" tone="inverse" numberOfLines={1}>
+            <AppText variant="price" weight="bold" tone="onInk" numberOfLines={1}>
               {`Rs. ${totalAmount.toFixed(2)}`}
             </AppText>
           </TouchableOpacity>
@@ -163,34 +172,25 @@ const MenuListScreen = (params: { meal: Param; kind: Param }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const Separator = () => <View style={useStyles().separator} />;
+
+const useStyles = makeStyles(({ color }) => ({
   container: { flex: 1, backgroundColor: color.bg },
-  headerRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, gap: space.xs },
-  titles: { flexShrink: 1 },
-  iconButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  strip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    marginHorizontal: space.md,
-    marginTop: space.md,
-    paddingVertical: space.sm + 2,
-    paddingHorizontal: space.md,
-    borderRadius: radius.md,
-  },
-  list: { padding: space.md, paddingTop: space.lg },
+  sub: { marginTop: -space.sm, marginHorizontal: space.md + space.xs, marginBottom: space.md },
+  separator: { height: 1, backgroundColor: color.border },
+  list: { paddingHorizontal: space.md + space.xs, paddingBottom: space.md },
   empty: { marginTop: space.xl },
   bar: {
-    minHeight: 52,
+    minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.sm,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
+    gap: space.sm + 2,
+    paddingLeft: space.sm + 2,
+    paddingRight: space.md,
+    borderRadius: radius.ctl,
     backgroundColor: color.ink,
-    ...shadow.bar,
   },
-});
+  disc: { width: 32, height: 32, borderRadius: 16, backgroundColor: color.brand, alignItems: 'center', justifyContent: 'center' },
+}));
 
 export default MenuListScreen;

@@ -1,7 +1,8 @@
 import React, { ReactNode } from 'react';
 import { ScrollView, StyleProp, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, space } from '@/theme';
+import { space } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 import { TAB_BAR_GAP, TAB_BAR_HEIGHT } from '@/theme/layout';
 
 type PaddingOpts = { tabBar?: boolean; gutters?: boolean };
@@ -50,15 +51,17 @@ export function Screen({
   scroll = false,
   tabBar = false,
   gutters = true,
-  background = color.surface,
+  background,
   style,
   children,
 }: ScreenProps) {
   const padding = useScreenPadding({ tabBar, gutters });
+  const { color } = useTheme();
+  const ground = background ?? color.bg;
 
   if (scroll) {
     return (
-      <View style={{ flex: 1, backgroundColor: background }}>
+      <View style={{ flex: 1, backgroundColor: ground }}>
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={[{ flexGrow: 1, ...padding }, style]}
@@ -67,13 +70,13 @@ export function Screen({
         >
           {children}
         </ScrollView>
-        <StatusBarScrim background={background} />
+        <StatusBarScrim background={ground} />
       </View>
     );
   }
 
   return (
-    <View style={[{ flex: 1, backgroundColor: background, ...padding }, style]}>
+    <View style={[{ flex: 1, backgroundColor: ground, ...padding }, style]}>
       {children}
     </View>
   );

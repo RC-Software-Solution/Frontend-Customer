@@ -1,12 +1,13 @@
 import React from 'react';
 import { Text, Pressable } from 'react-native';
-import { Slot, router } from 'expo-router';
+import { Slot, Tabs, router } from 'expo-router';
 import { renderRouter, screen, act, fireEvent } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import RootLayout from '../../app/_layout';
 import Index from '../../app/index';
 import { useAuth } from '@/services';
+import { useScreenFocusEffect } from '@/services/hooks/useScreenFocusEffect';
 import { authService } from '@/services/instances';
 import { API_CONFIG } from '@/services/config/api.config';
 
@@ -144,6 +145,47 @@ describe('the guard follows the login state', () => {
 
     expect(await screen.findByText('LOGIN SCREEN')).toBeTruthy();
     expect(screen.queryByText('HOME SCREEN')).toBeNull();
+  });
+});
+
+// Needs real tabs: with a Slot the screen is not nested the way Home is, and the missed focus does not show.
+describe('Home loads its data when the guard opens it', () => {
+  const load = jest.fn();
+  const LoadingHome = () => {
+    useScreenFocusEffect(load);
+    return <Text>HOME SCREEN</Text>;
+  };
+  const withTabs = {
+    ...routes,
+    '(tabs)/_layout': () => (
+      <Tabs>
+        <Tabs.Screen name="index" />
+        <Tabs.Screen name="other" />
+      </Tabs>
+    ),
+    '(tabs)/index': LoadingHome,
+    '(tabs)/other': stub('OTHER TAB'),
+  };
+
+  it('once after signing in, and again on coming back to it', async () => {
+    await AsyncStorage.setItem(API_CONFIG.STORAGE_KEYS.INTRO_SEEN, 'true');
+    svc.login.mockResolvedValue({ user: customer } as any);
+    await renderRouter(withTabs, { initialUrl: '/' });
+    await fireEvent.press(await screen.findByLabelText('do login'));
+    await screen.findByText('HOME SCREEN');
+    expect(load).toHaveBeenCalledTimes(1);
+
+    await act(async () => router.navigate('/other' as never));
+    expect(load).toHaveBeenCalledTimes(1);
+    await act(async () => router.navigate('/(tabs)'));
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('once with a saved session', async () => {
+    savedSession();
+    await renderRouter(withTabs, { initialUrl: '/' });
+    await screen.findByText('HOME SCREEN');
+    expect(load).toHaveBeenCalledTimes(1);
   });
 });
 

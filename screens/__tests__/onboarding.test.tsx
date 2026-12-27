@@ -17,9 +17,9 @@ describe('Onboarding screen', () => {
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
-  it('sets the headline in Nunito bold', async () => {
+  it('sets the headline in Inter bold', async () => {
     await render(<Onboarding />);
-    expect(StyleSheet.flatten(screen.getByText('Crave. Order. Enjoy!').props.style).fontFamily).toBe('Nunito_700Bold');
+    expect(StyleSheet.flatten(screen.getByText('Crave. Order. Enjoy!').props.style).fontFamily).toBe('Inter_700Bold');
   });
 
   it('gives the logo a fixed square box so it can never render at its 500 px natural size', async () => {

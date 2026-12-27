@@ -9,7 +9,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useForegroundCheck } from '@/services/hooks/useForegroundCheck';
 import { checkAppVersion, VERSION_CHECK_INTERVAL_MS, type VersionVerdict } from '@/services/version/app-version';
 import { API_CONFIG } from '@/services/config/api.config';
-import { color, radius, shadow, space } from '@/theme';
+import { radius, shadow, space } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 
 const DISMISSED = API_CONFIG.STORAGE_KEYS.UPDATE_NOTE_DISMISSED;
 const STORE = Platform.OS === 'ios' ? 'the App Store' : 'Google Play';
@@ -55,6 +56,7 @@ function UpdateRequired({ updateUrl }: { updateUrl?: string }) {
     SplashScreen.hideAsync().catch(() => {});
   }, []);
   const insets = useSafeAreaInsets();
+  const { color } = useTheme();
 
   return (
     <View
@@ -62,7 +64,7 @@ function UpdateRequired({ updateUrl }: { updateUrl?: string }) {
       style={{
         flex: 1,
         justifyContent: 'center',
-        backgroundColor: color.surface,
+        backgroundColor: color.bg,
         paddingTop: insets.top,
         paddingBottom: insets.bottom,
         paddingHorizontal: space.lg,
@@ -85,6 +87,7 @@ function UpdateRequired({ updateUrl }: { updateUrl?: string }) {
 
 function UpdateNote({ updateUrl, onClose }: { updateUrl?: string; onClose: () => void }) {
   const insets = useSafeAreaInsets();
+  const { color } = useTheme();
   return (
     <View
       testID="update-note"
@@ -99,7 +102,7 @@ function UpdateNote({ updateUrl, onClose }: { updateUrl?: string; onClose: () =>
         paddingVertical: space.sm,
         paddingLeft: space.md,
         paddingRight: space.xs,
-        borderRadius: radius.md,
+        borderRadius: radius.ctl,
         backgroundColor: color.brandSoft,
         ...shadow.bar,
       }}
@@ -113,7 +116,7 @@ function UpdateNote({ updateUrl, onClose }: { updateUrl?: string; onClose: () =>
           onPress={() => openStore(updateUrl)}
           accessibilityRole="button"
           accessibilityLabel="Update"
-          style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: space.sm }}
+          style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space.sm }}
         >
           <AppText variant="caption" weight="bold" tone="brand">
             Update
@@ -124,7 +127,7 @@ function UpdateNote({ updateUrl, onClose }: { updateUrl?: string; onClose: () =>
         onPress={onClose}
         accessibilityRole="button"
         accessibilityLabel="Dismiss"
-        style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+        style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
       >
         <Ionicons name="close" size={20} color={color.ink} />
       </TouchableOpacity>

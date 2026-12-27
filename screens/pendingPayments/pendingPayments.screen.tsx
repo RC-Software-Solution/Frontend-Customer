@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, FlatList, StyleSheet } from 'react-native';
+import { View, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { orderService, useAuth } from '@/services';
 import { Order } from '@/services/types/api.types';
@@ -13,9 +13,13 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState, StaleNotice } from '@/components/ui/ErrorState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
-import { color, radius, space, status } from '@/theme';
+import { ScreenTitle } from '@/components/ui/ScreenTitle';
+import { radius, space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 const PendingPaymentsScreen = () => {
+    const { color } = useTheme();
+    const styles = useStyles();
     const padding = useScreenPadding({ tabBar: true, gutters: false });
     const { isAuthenticated, user } = useAuth();
     const [pendingOrders, setPendingOrders] = useState<Order[]>([]);
@@ -70,15 +74,15 @@ const PendingPaymentsScreen = () => {
 
     const renderItem = ({ item }: { item: Order }) => (
         <Card style={{ marginHorizontal: space.md }}>
-            <View style={styles.cardTop}>
-                <View style={styles.cardTitle}>
-                    <AppText variant="body" weight="bold">{mealTitle(item)}</AppText>
-                    <AppText variant="micro" tone="muted" numberOfLines={1}>{item.order_id}</AppText>
+            <View style={styles.row}>
+                <View style={{ flex: 1 }}>
+                    <AppText weight="bold">{mealTitle(item)}</AppText>
+                    <AppText variant="secondary" tone="muted" numberOfLines={1}>{item.order_id}</AppText>
                 </View>
-                <AppText variant="h2" weight="bold">Rs. {item.total_price.toFixed(2)}</AppText>
-            </View>
-            <View style={{ marginTop: space.sm }}>
-                <StatusChip value={item.status} />
+                <View style={styles.right}>
+                    <AppText variant="price" weight="bold">Rs. {item.total_price.toFixed(2)}</AppText>
+                    <StatusChip value={item.status} />
+                </View>
             </View>
         </Card>
     );
@@ -88,10 +92,15 @@ const PendingPaymentsScreen = () => {
     const header = (
         <View>
             {error ? <StaleNotice /> : null}
+            <View style={styles.totalCard}>
+                <AppText variant="caption" tone="totalCardSub">Total unpaid</AppText>
+                <AppText variant="title" weight="bold" tone="onTotalCard">Rs. {total.toFixed(2)}</AppText>
+                <AppText variant="secondary" tone="totalCardSub">{pendingOrders.length} {pendingOrders.length === 1 ? 'order' : 'orders'}</AppText>
+            </View>
             {pendingOrders.length >= 2 ? (
                 <View style={styles.banner}>
-                    <Ionicons name="alert-circle-outline" size={20} color={status.delivery_failed.fg} style={{ marginTop: 1 }} />
-                    <AppText variant="caption" weight="bold" style={styles.bannerText}>
+                    <Ionicons name="alert-circle-outline" size={20} color={color.noteFg} />
+                    <AppText variant="caption" weight="semibold" tone="note" style={{ flex: 1 }}>
                         You can't place new orders while you have {pendingOrders.length} unpaid orders. Pay these to order again.
                     </AppText>
                 </View>
@@ -100,22 +109,12 @@ const PendingPaymentsScreen = () => {
                     Unpaid orders appear here. With 2 unpaid orders you can't place new ones.
                 </AppText>
             )}
-            <View style={styles.totalCard}>
-                <AppText variant="caption" weight="semibold" tone="inverse">Total unpaid</AppText>
-                <AppText variant="h1" weight="bold" tone="inverse">Rs. {total.toFixed(2)}</AppText>
-                <AppText variant="micro" tone="inverse">{pendingOrders.length} {pendingOrders.length === 1 ? 'order' : 'orders'}</AppText>
-            </View>
         </View>
     );
 
     return (
         <View style={[styles.container, { paddingTop: padding.paddingTop }]}>
-            <View style={{ alignItems: 'flex-start', marginTop: 0, marginHorizontal: space.md }}>
-                <AppText variant="h1" weight="bold">RC Caterings</AppText>
-            </View>
-            <View style={{ alignItems: 'flex-start', marginTop: space.sm + space.xs, marginBottom: space.sm + space.xs, marginHorizontal: space.md }}>
-                <AppText variant="h2" weight="bold">Payments</AppText>
-            </View>
+            <ScreenTitle eyebrow="RC Caterings" title="Payments" />
             {loading ? (
                 <CardSkeleton count={2} />
             ) : error && pendingOrders.length === 0 ? (
@@ -143,34 +142,36 @@ const PendingPaymentsScreen = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
     container: { flex: 1, backgroundColor: color.bg },
-    cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.sm },
-    cardTitle: { flex: 1 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+    right: { alignItems: 'flex-end', gap: space.xs + 2 },
     banner: {
         flexDirection: 'row',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         gap: space.sm + 2,
         marginHorizontal: space.md,
         marginBottom: space.sm + space.xs,
-        padding: space.md,
-        borderRadius: radius.md,
-        backgroundColor: status.delivery_failed.bg,
+        paddingVertical: space.sm + space.xs,
+        paddingHorizontal: space.md,
+        borderRadius: radius.ctl,
+        backgroundColor: color.noteBg,
     },
-    bannerText: { flex: 1, color: status.delivery_failed.fg },
-    intro: { marginHorizontal: space.md, marginBottom: space.sm + space.xs },
+    intro: { marginHorizontal: space.md + space.xs, marginBottom: space.sm + space.xs },
     totalCard: {
         marginHorizontal: space.md,
-        marginBottom: space.md,
-        padding: space.md,
-        borderRadius: radius.lg,
-        backgroundColor: color.ink,
+        marginBottom: space.sm + space.xs,
+        paddingVertical: space.md + 2,
+        paddingHorizontal: space.md + space.xs,
+        gap: 2,
+        borderRadius: radius.card,
+        backgroundColor: color.totalCard,
     },
     centered: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
     },
-});
+}));
 
 export default PendingPaymentsScreen;

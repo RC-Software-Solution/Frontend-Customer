@@ -2,13 +2,15 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import { AppText } from '../ui/AppText';
-import { color } from '@/theme';
+import { themes } from '@/theme';
+
+const { color } = themes.light;
 
 const styleOf = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style);
 
-test('regular uses Nunito 400 and sets no fontWeight', async () => {
+test('regular uses Inter 400 and sets no fontWeight', async () => {
   await render(<AppText>hi</AppText>);
-  expect(styleOf('hi').fontFamily).toBe('Nunito_400Regular');
+  expect(styleOf('hi').fontFamily).toBe('Inter_400Regular');
   expect(styleOf('hi').fontWeight).toBeUndefined();
 });
 
@@ -19,8 +21,8 @@ test('semibold and bold map to their own font files', async () => {
       <AppText weight="bold">bold</AppText>
     </>,
   );
-  expect(styleOf('semi').fontFamily).toBe('Nunito_600SemiBold');
-  expect(styleOf('bold').fontFamily).toBe('Nunito_700Bold');
+  expect(styleOf('semi').fontFamily).toBe('Inter_600SemiBold');
+  expect(styleOf('bold').fontFamily).toBe('Inter_700Bold');
 });
 
 test('tone brand is the AA-safe green, never the fill green', async () => {

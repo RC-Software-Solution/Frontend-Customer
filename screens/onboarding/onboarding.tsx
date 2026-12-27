@@ -1,16 +1,19 @@
 import { View, Image, TouchableOpacity, ImageBackground } from 'react-native'
 import React from 'react'
-import styles from "../../styles/onboarding/onboarding"
+import useStyles from "../../styles/onboarding/onboarding"
 import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { PhotoStatusBar } from '@/components/ui/PhotoStatusBar'
 import { space } from '@/theme'
 import { AppText } from '@/components/ui/AppText'
 
 const onboarding = () => {
     const insets = useSafeAreaInsets();
+    const styles = useStyles();
     return (
         <ImageBackground
             source={require("@/assets/background.jpg")} style={styles.backgroundImage} resizeMode="cover" >
+            <PhotoStatusBar />
             <View style={styles.overlay} />
             <View style={styles.firstContainer}>
                 <View>

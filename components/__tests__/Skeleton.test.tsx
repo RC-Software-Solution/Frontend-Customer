@@ -2,7 +2,9 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import { CardSkeleton, Skeleton } from '../ui/Skeleton';
-import { color, radius } from '@/theme';
+import { radius, themes } from '@/theme';
+
+const { color } = themes.light;
 
 // the bars sit inside a group hidden from accessibility, so queries that look inside it must say so
 const inside = { includeHiddenElements: true };
@@ -21,18 +23,18 @@ test('count renders that many cards', async () => {
   expect(screen.getAllByLabelText('Loading')).toHaveLength(1);
 });
 
-test('every bar is the field grey, and a card is a white Card', async () => {
+test('every bar is the neutral fill, and a card is a Card', async () => {
   await render(<CardSkeleton />);
   const bars = screen.getAllByTestId('skeleton-bar', inside);
   expect(bars).toHaveLength(7); // the board draws seven bars per card
   bars.forEach((bar) => expect(StyleSheet.flatten(bar.props.style).backgroundColor).toBe(color.field));
   const card = StyleSheet.flatten(screen.getByTestId('card-skeleton', inside).props.style);
   expect(card.backgroundColor).toBe(color.surface);
-  expect(card.borderRadius).toBe(radius.lg);
-  expect(card.elevation).toBe(0); // an Android shadow under the half-transparent card would show through as a grey frame
+  expect(card.borderRadius).toBe(radius.card);
+  expect(card.elevation).toBe(0); // a hairline, never a shadow
 });
 
 test('Skeleton takes its size and radius from props', async () => {
-  await render(<Skeleton width={110} height={18} radius={radius.md} />);
-  expect(StyleSheet.flatten(screen.getByTestId('skeleton-bar', inside).props.style)).toMatchObject({ width: 110, height: 18, borderRadius: radius.md });
+  await render(<Skeleton width={110} height={18} radius={radius.ctl} />);
+  expect(StyleSheet.flatten(screen.getByTestId('skeleton-bar', inside).props.style)).toMatchObject({ width: 110, height: 18, borderRadius: radius.ctl });
 });

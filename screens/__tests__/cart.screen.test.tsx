@@ -47,7 +47,7 @@ const mount = async () => {
   await waitFor(() => expect(auth.getCurrentUser).toHaveBeenCalled());
 };
 const confirm = async () => {
-  await fireEvent.press(screen.getByText('CONFIRM ORDER'));
+  await fireEvent.press(screen.getByText('Confirm order'));
 };
 
 let alert: jest.SpyInstance;

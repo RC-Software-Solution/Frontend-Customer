@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { orderService } from '@/services';
@@ -13,7 +13,8 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState, StaleNotice } from '@/components/ui/ErrorState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
-import { color, space } from '@/theme';
+import { space } from '@/theme';
+import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 const PAGE_SIZE = 20;
 const MORE_FAILED = "Couldn't load more. Try again";
@@ -23,6 +24,8 @@ type Phase = 'loading' | 'ready' | 'error';
 // Every order the customer has ever placed, newest first, one flat list (the Orders tab only shows today's).
 // The server returns no total, so a page of exactly PAGE_SIZE means "maybe more".
 const OrderHistoryScreen: React.FC = () => {
+  const { color } = useTheme();
+  const styles = useStyles();
   const padding = useScreenPadding({ gutters: false });
   const [items, setItems] = useState<Order[]>([]);
   const [page, setPage] = useState(1);
@@ -178,7 +181,7 @@ const OrderHistoryScreen: React.FC = () => {
           renderItem={renderItem}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.5}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[color.brandStrong]} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[color.brandStrong]} tintColor={color.brandStrong} progressBackgroundColor={color.surface} />}
           ListHeaderComponent={refreshFailed ? <StaleNotice /> : undefined}
           ListEmptyComponent={
             <EmptyState icon="receipt-outline" title="No order history yet" message="Orders you have placed will appear here." />
@@ -192,7 +195,7 @@ const OrderHistoryScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
   container: { flex: 1, backgroundColor: color.bg },
   headerRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, gap: space.xs },
   iconButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
@@ -206,6 +209,6 @@ const styles = StyleSheet.create({
   footer: { marginVertical: space.md },
   moreRetry: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginVertical: 0 },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-});
+}));
 
 export default OrderHistoryScreen;

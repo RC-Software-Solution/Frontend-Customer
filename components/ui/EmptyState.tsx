@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from './AppText';
 import { AppButton } from './AppButton';
-import { color, space, status } from '@/theme';
+import { space } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -23,7 +24,8 @@ export function EmptyState({
   onAction?: () => void;
   tone?: 'brand' | 'error';
 }) {
-  const disc = tone === 'error' ? status.delivery_failed : { bg: color.brandSoft, fg: color.brandStrong };
+  const { color, status } = useTheme();
+  const disc = tone === 'error' ? status.delivery_failed : { bg: color.chip, fg: color.onChip };
   return (
     <View style={{ alignItems: 'center', paddingHorizontal: space.lg, gap: space.sm }}>
       <View
@@ -40,7 +42,7 @@ export function EmptyState({
       >
         <Ionicons name={icon} size={32} color={disc.fg} />
       </View>
-      <AppText variant="h2" weight="bold" style={{ textAlign: 'center' }}>
+      <AppText variant="cardLabel" weight="bold" style={{ textAlign: 'center' }}>
         {title}
       </AppText>
       {message ? (

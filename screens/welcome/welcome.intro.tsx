@@ -3,7 +3,7 @@ import React from 'react'
 import AppIntroSlider from 'react-native-app-intro-slider'
 import { router } from 'expo-router'
 import { onboardingSwiperData } from '@/constants/constants'
-import { commonStyles } from '@/styles/common/common.styles'
+import { useCommonStyles } from '@/styles/common/common.styles'
 import { space } from '@/theme'
 import { AppText } from '@/components/ui/AppText'
 import { useAuth } from '@/services'
@@ -13,6 +13,7 @@ const centered = { textAlign: 'center' } as const
 
 export default function WelcomeIntroScreen() {
   const insets = useSafeAreaInsets();
+  const commonStyles = useCommonStyles();
   const { markIntroSeen } = useAuth();
 
   const renderItem = ({ item }: { item: onboardingSwiperDataType }) => (

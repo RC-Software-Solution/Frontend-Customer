@@ -1,11 +1,12 @@
-import { View, StyleSheet, LayoutChangeEvent } from 'react-native';
+import { View, LayoutChangeEvent } from 'react-native';
 import { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, radius, shadow, space } from '@/theme';
+import { radius, shadow, space } from '@/theme';
+import { makeStyles } from '@/theme/ThemeProvider';
 import { TAB_BAR_GAP, TAB_BAR_HEIGHT } from '@/theme/layout';
 import TabBarButton from '../tabBarButton/tabBarButton';
 
@@ -14,6 +15,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
   const buttonWidth = dimensions ? dimensions.width / state.routes.length : 0;
   const tabPositionX = useSharedValue(0);
   const insets = useSafeAreaInsets();
+  const styles = useStyles();
   const unread = useSelector((s: RootState) => s.notices.unread);
 
   useEffect(() => {
@@ -43,20 +45,15 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
         <Animated.View
           style={[
             animatedStyle,
-            {
-              position: 'absolute',
-              backgroundColor: color.brand,
-              width: buttonWidth - space.sm,
-              height: dimensions.height - space.md,
-              marginHorizontal: space.xs,
-              borderRadius: radius.lg,
-            },
+            styles.highlight,
+            { width: buttonWidth - space.sm, height: dimensions.height - space.md },
           ]}
         />
       ) : null}
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const label = options.title ?? route.name;
+        const shortLabel = typeof options.tabBarLabel === 'string' ? options.tabBarLabel : label;
         const isFocused = state.index === index;
 
         const onPress = () => {
@@ -75,6 +72,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             isFocused={isFocused}
             routeName={route.name}
             label={label}
+            shortLabel={shortLabel}
             badge={route.name === 'notification/index' ? unread : 0}
           />
         );
@@ -83,7 +81,8 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ color }) => ({
+  highlight: { position: 'absolute', marginHorizontal: space.xs, backgroundColor: color.chip, borderRadius: radius.ctl },
   tabbar: {
     position: 'absolute',
     left: space.md,
@@ -92,8 +91,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: color.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.card,
+    // drawn over the edge, so it does not shift the tabs or the measured width
+    outlineWidth: 1,
+    outlineStyle: 'solid',
+    outlineColor: color.border,
     height: TAB_BAR_HEIGHT,
     ...shadow.bar,
   },
-});
+}));

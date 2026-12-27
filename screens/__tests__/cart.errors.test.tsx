@@ -65,9 +65,9 @@ const mount = async () => {
   await waitFor(() => expect(auth.getCurrentUser).toHaveBeenCalled());
 };
 const confirm = async () => {
-  await fireEvent.press(screen.getByText('CONFIRM ORDER'));
+  await fireEvent.press(screen.getByText('Confirm order'));
 };
-// Reject once with the shaped error, press CONFIRM ORDER and wait for the refusal to land.
+// Reject once with the shaped error, press Confirm order and wait for the refusal to land.
 const refuse = async (rejection: any) => {
   orders.createOrder.mockRejectedValue(rejection);
   await mount();
@@ -138,7 +138,7 @@ describe('the same order still being placed (409 IDEMPOTENCY_IN_PROGRESS)', () =
 describe('refusals with an alert only', () => {
   it.each([
     ['no meal session', { status: 400, message: 'Meal session not found' }, expect.stringMatching(/not available for today/i)],
-    ['offline', { status: 0, code: 'NETWORK_ERROR', message: 'Network error - please check your connection' }, 'No internet connection. Check it, then press CONFIRM ORDER again.'],
+    ['offline', { status: 0, code: 'NETWORK_ERROR', message: 'Network error - please check your connection' }, 'No internet connection. Check it, then press Confirm order again.'],
     ['disabled account', { status: 403, message: 'Account disabled' }, 'Your account is disabled. Please contact RC Caterings.'],
     ['other', { status: 400, message: 'Something unexpected' }, 'Something unexpected'],
     ['other, no message', { status: 418 }, 'Failed to place order. Please try again.'],
@@ -175,7 +175,7 @@ describe('refusals with an alert only', () => {
 });
 
 describe('the banner lifecycle', () => {
-  it('the next CONFIRM ORDER clears the previous banner before the new result arrives', async () => {
+  it('the next Confirm order clears the previous banner before the new result arrives', async () => {
     await refuse({ status: 400, message: 'Customer area not found' });
     expect(screen.getByRole('alert')).toBeTruthy();
 

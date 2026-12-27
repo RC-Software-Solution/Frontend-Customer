@@ -4,10 +4,12 @@ import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { Card } from './Card';
-import { color, radius, space } from '@/theme';
+import { radius, space } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 
-// One grey bar (the States board's `field` colour). Static: the pulse lives on the group.
-export function Skeleton({ width, height, radius: r = radius.sm }: { width: number | `${number}%`; height: number; radius?: number }) {
+// One bar in the neutral `field` colour. Static: the pulse lives on the group.
+export function Skeleton({ width, height, radius: r = radius.tag }: { width: number | `${number}%`; height: number; radius?: number }) {
+  const { color } = useTheme();
   return <View testID="skeleton-bar" style={{ width, height, borderRadius: r, backgroundColor: color.field }} />;
 }
 
@@ -33,13 +35,13 @@ export function SkeletonGroup({ children }: { children: React.ReactNode }) {
   );
 }
 
-// The States board's loading card. No elevation: on Android a shadow under a half-transparent card shows through as a grey frame.
-// It is an order card drawn in grey bars.
+// The loading card: an order card drawn in bars.
 export function CardSkeleton({ count = 1 }: { count?: number }) {
+  const { color } = useTheme();
   return (
     <SkeletonGroup>
       {Array.from({ length: count }, (_, i) => (
-        <Card key={i} testID="card-skeleton" style={{ marginHorizontal: space.md, elevation: 0, shadowOpacity: 0 }}>
+        <Card key={i} testID="card-skeleton" style={{ marginHorizontal: space.md }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View>
               <Skeleton width={110} height={18} />
@@ -47,7 +49,7 @@ export function CardSkeleton({ count = 1 }: { count?: number }) {
                 <Skeleton width={170} height={12} />
               </View>
             </View>
-            <Skeleton width={72} height={24} radius={radius.md} />
+            <Skeleton width={72} height={24} radius={radius.tag} />
           </View>
           <View style={{ marginTop: space.md }}>
             <Skeleton width={210} height={14} />
@@ -56,8 +58,8 @@ export function CardSkeleton({ count = 1 }: { count?: number }) {
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Skeleton width={96} height={24} />
             <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <Skeleton width={76} height={48} radius={radius.pill} />
-              <Skeleton width={92} height={48} radius={radius.pill} />
+              <Skeleton width={76} height={48} radius={radius.ctl} />
+              <Skeleton width={92} height={48} radius={radius.ctl} />
             </View>
           </View>
         </Card>

@@ -2,7 +2,9 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { EmptyState } from '../ui/EmptyState';
-import { color, status } from '@/theme';
+import { themes } from '@/theme';
+
+const { color, status } = themes.light;
 
 test('shows the title and message', async () => {
   await render(<EmptyState icon="receipt-outline" title="No orders yet" message="Your orders appear here" />);

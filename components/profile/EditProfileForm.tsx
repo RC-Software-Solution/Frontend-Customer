@@ -8,7 +8,8 @@ import { Field } from '@/components/ui/Field';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { validateLocation, validateName, validatePhone } from '@/services/utils/validation';
-import { color, space } from '@/theme';
+import { space } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 
 /**
  * Edit name, location and phone. Email and user id can't be changed here, and the delivery
@@ -16,6 +17,7 @@ import { color, space } from '@/theme';
  */
 export function EditProfileForm({ user, onSaved, onCancel }: { user: User; onSaved: (updated: User) => void; onCancel: () => void }) {
   const insets = useSafeAreaInsets();
+  const { color } = useTheme();
   const [name, setName] = useState(user.full_name ?? '');
   const [location, setLocation] = useState(user.address ?? '');
   const [phone, setPhone] = useState(user.phone ?? '');
@@ -44,9 +46,9 @@ export function EditProfileForm({ user, onSaved, onCancel }: { user: User; onSav
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: color.surface, paddingTop: insets.top + space.md }}>
+    <View style={{ flex: 1, backgroundColor: color.bg, paddingTop: insets.top + space.md }}>
       <KeyboardForm contentContainerStyle={{ paddingHorizontal: space.md, paddingBottom: insets.bottom + space.xl }}>
-        <AppText variant="h2" weight="bold" tone="brand" style={{ marginBottom: space.lg }}>
+        <AppText variant="h1" weight="bold" style={{ marginBottom: space.lg }}>
           Edit Profile
         </AppText>
         <Field label="Full name" value={name} onChangeText={setName} autoCapitalize="words" error={errors.name} />

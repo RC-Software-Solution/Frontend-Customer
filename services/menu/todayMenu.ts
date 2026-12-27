@@ -18,10 +18,6 @@ export type TabView = {
   sessionDate: string | null;
   veg: FoodItem[];
   nonVeg: FoodItem[];
-  /** short text under the tab title */
-  hint: string;
-  /** explanation shown above the items when ordering isn't possible */
-  banner: string | null;
 };
 
 // ponytail: fixed +05:30 like the backend helper; Sri Lanka has no DST.
@@ -40,7 +36,16 @@ export const formatClock = (time: string): string => {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
 };
 
-const label = (meal: MealType) => meal.charAt(0).toUpperCase() + meal.slice(1);
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** '2026-12-26' -> 'Saturday · 26 December' (the server's date, whatever the phone's timezone) */
+export const longDate = (date: string): string => {
+  const d = new Date(`${date}T00:00:00Z`);
+  return `${DAYS[d.getUTCDay()]} · ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+};
+
+export const mealLabel = (meal: MealType) => meal.charAt(0).toUpperCase() + meal.slice(1);
 
 export function buildTabs(menu: TodayMenu): Record<MealType, TabView> {
   const tabs = {} as Record<MealType, TabView>;
@@ -55,36 +60,35 @@ export function buildTabs(menu: TodayMenu): Record<MealType, TabView> {
         sessionDate: null,
         veg: [],
         nonVeg: [],
-        hint: 'No menu',
-        banner: `No ${label(meal).toLowerCase()} menu has been published for today.`,
       };
       continue;
     }
 
     const foods = session.items.map((i) => i.foodItem).filter((f): f is FoodItem => !!f);
-    const base = {
+    tabs[meal] = {
+      state: session.state,
       orderable: session.state === 'open',
       sessionDate: session.date,
       veg: foods.filter((f) => f.meal_type === 'veg'),
       nonVeg: foods.filter((f) => f.meal_type === 'non-veg'),
     };
-
-    if (session.state === 'open') {
-      tabs[meal] = { ...base, state: 'open', hint: 'Open now', banner: null };
-    } else if (session.state === 'upcoming') {
-      const opens = formatClock(session.start_time);
-      tabs[meal] = { ...base, state: 'upcoming', hint: `Opens ${opens}`, banner: `Ordering opens today at ${opens}.` };
-    } else {
-      tabs[meal] = {
-        ...base,
-        state: 'closed',
-        hint: 'Closed',
-        banner: `Ordering closed today at ${formatClock(session.end_time)}.`,
-      };
-    }
   }
   return tabs;
 }
+
+/** The meal Home starts on: the one open now, else the next to open, else the last one published today. */
+export function startMeal(menu: TodayMenu): MealType {
+  const inState = (state?: string) => MEAL_TYPES.filter((m) => menu.sessions[m] && (!state || menu.sessions[m]?.state === state));
+  return inState('open')[0] ?? inState('upcoming')[0] ?? inState().pop() ?? 'breakfast';
+}
+
+/** 5040000 -> '1 h 24 min', rounded up so the last minute reads '1 min' */
+export const formatLeft = (ms: number): string => {
+  const total = Math.ceil(ms / 60_000);
+  const h = Math.floor(total / 60);
+  const min = total % 60;
+  return [h && `${h} h`, min && `${min} min`].filter(Boolean).join(' ');
+};
 
 /**
  * Milliseconds (by the server's clock) until something on screen changes: a session opens,

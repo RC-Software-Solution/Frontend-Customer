@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Profile from '../profile/profile.screen';
 import { AuthProvider } from '@/services';
 import { authService } from '@/services/instances';
+import { ThemeProvider } from '@/theme/ThemeProvider';
 
 jest.mock('@/services/instances', () => ({
   authService: {
@@ -76,6 +77,28 @@ describe('layout', () => {
     const at = (label: string) => tree.indexOf(`"${label}"`);
     expect(at('Delete Account')).toBeGreaterThan(at('Logout'));
     expect(at('Delete Account')).toBeLessThan(at('Privacy Policy'));
+  });
+});
+
+describe('the Theme row', () => {
+  it('shows System at first; picking Dark closes the sheet, is shown on the row and is remembered', async () => {
+    await render(
+      <ThemeProvider>
+        <AuthProvider>
+          <Profile />
+        </AuthProvider>
+      </ThemeProvider>,
+    );
+    await fireEvent.press(await screen.findByLabelText('Theme, System'));
+    expect(screen.getAllByRole('radio').map((r) => [r.props.accessibilityLabel, r.props.accessibilityState.checked])).toEqual([
+      ['Light', false],
+      ['Dark', false],
+      ['System', true],
+    ]);
+    await fireEvent.press(screen.getByLabelText('Dark'));
+    expect(screen.getByLabelText('Theme, Dark')).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(await AsyncStorage.getItem('theme_mode')).toBe('dark');
   });
 });
 
