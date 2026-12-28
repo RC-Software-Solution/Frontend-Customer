@@ -88,6 +88,12 @@ describe('nextTransitionMs', () => {
     expect(nextTransitionMs(m)).toBe(2 * 60 * 60 * 1000); // breakfast closes at 04:00Z
   });
 
+  it('counts from the present, not from when a slow reply was made', () => {
+    const m = menu({ breakfast: session({ meal_time: 'breakfast', opens_at: '2026-10-11T00:30:00.000Z', closes_at: '2026-10-11T04:00:00.000Z' }) }, NOW);
+    expect(nextTransitionMs(m, Date.parse('2026-10-11T03:00:00.000Z'))).toBe(60 * 60 * 1000);
+    expect(nextTransitionMs(m, Date.parse('2026-10-11T04:30:00.000Z'))).toBe(0); // closed while the reply was on its way
+  });
+
   it('ignores moments already in the past', () => {
     const m = menu({ breakfast: session({ meal_time: 'breakfast', opens_at: '2026-10-11T00:30:00.000Z', closes_at: '2026-10-11T01:00:00.000Z' }) }, NOW);
     // nothing left today but midnight in Colombo (18:30Z) rolls the day over
