@@ -239,6 +239,31 @@ describe('keeping the screen current', () => {
   });
 });
 
+describe('a reply held up while the phone slept', () => {
+  it('counts down to the real closing time, and refreshes then', async () => {
+    jest.useFakeTimers({ now: Date.parse('2026-10-11T02:00:00.000Z') }); // 2 h before breakfast closes
+    const made = menu({ breakfast: session('breakfast', 'open') }, '2026-10-11T02:00:00.000Z');
+    menuSvc.getTodaysMenu.mockImplementationOnce(async () => {
+      jest.setSystemTime(Date.parse('2026-10-11T03:00:00.000Z')); // an hour passes before the reply is read
+      return made;
+    });
+    await render(
+      <Provider store={store}>
+        <AuthProvider>
+          <HomeScreen />
+        </AuthProvider>
+      </Provider>,
+    );
+    expect(await screen.findByText('1 h left')).toBeTruthy();
+
+    menuSvc.getTodaysMenu.mockResolvedValue(menu({ breakfast: session('breakfast', 'closed') }, '2026-10-11T04:00:01.000Z'));
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(60 * 60_000 + 1_500);
+    });
+    expect(await screen.findByText('Closed for today')).toBeTruthy();
+  });
+});
+
 describe('edge cases', () => {
   it('asks a logged-out user to log in', async () => {
     auth.isAuthenticated.mockResolvedValue(false);

@@ -93,8 +93,10 @@ export const formatLeft = (ms: number): string => {
 /**
  * Milliseconds (by the server's clock) until something on screen changes: a session opens,
  * a session closes, or the Sri Lanka day rolls over. null if nothing is ahead.
+ * serverNow: the server's time at this moment, later than menu.now if the menu was slow to arrive;
+ * 0 if the change has already happened since the menu was made.
  */
-export function nextTransitionMs(menu: TodayMenu): number | null {
+export function nextTransitionMs(menu: TodayMenu, serverNow: number = Date.parse(menu.now)): number | null {
   const now = Date.parse(menu.now);
   const upcoming: number[] = [Date.parse(`${nextDate(menu.date)}T00:00:00+05:30`)];
   for (const meal of MEAL_TYPES) {
@@ -103,5 +105,5 @@ export function nextTransitionMs(menu: TodayMenu): number | null {
     upcoming.push(Date.parse(s.opens_at), Date.parse(s.closes_at));
   }
   const ahead = upcoming.filter((t) => t > now);
-  return ahead.length ? Math.min(...ahead) - now : null;
+  return ahead.length ? Math.max(Math.min(...ahead) - serverNow, 0) : null;
 }

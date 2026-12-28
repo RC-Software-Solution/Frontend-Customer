@@ -36,7 +36,7 @@ const HomeScreen = () => {
   const dispatch = useDispatch();
   const cartCount = useSelector((state: RootState) => state.cart.items.reduce((acc, item) => acc + item.quantity, 0));
   // kept in the store so the Menu list screen follows the same refreshes
-  const menu = useSelector((state: RootState) => state.menu.menu);
+  const { menu, clockAhead } = useSelector((state: RootState) => state.menu);
 
   // What each meal tab shows is decided by the server (today's date in Sri Lanka, each
   // session upcoming/open/closed). Other days are never shown.
@@ -50,10 +50,11 @@ const HomeScreen = () => {
     try {
       // spinner only for the first load; later refreshes update quietly
       if (!hasLoaded.current) setLoading(true);
+      const sentAt = Date.now();
       const today = await menuService.getTodaysMenu();
       // only the first load picks the meal; after that it is the customer's choice
       if (!hasLoaded.current) setActiveButton(startMeal(today));
-      dispatch(setMenu(today));
+      dispatch(setMenu(today, sentAt));
       hasLoaded.current = true;
       alerted.current = false;
       setLoadError(null);
@@ -85,11 +86,11 @@ const HomeScreen = () => {
   // ...and exactly when a session opens/closes or the day rolls over, so nothing goes stale on screen
   useEffect(() => {
     if (!menu) return;
-    const ms = nextTransitionMs(menu);
+    const ms = nextTransitionMs(menu, Date.now() + clockAhead);
     if (ms === null) return;
     const timer = setTimeout(loadMenuData, Math.min(ms, 2 ** 31 - 1) + 1000);
     return () => clearTimeout(timer);
-  }, [menu, loadMenuData]);
+  }, [menu, clockAhead, loadMenuData]);
 
   const openMenu = (kind: 'veg' | 'nonveg') => router.push({ pathname: '/(routes)/menu', params: { meal: activeButton, kind } });
 
