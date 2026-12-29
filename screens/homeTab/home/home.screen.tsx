@@ -22,6 +22,11 @@ import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
 const CART_FAB_SIZE = 56;
 
+// A server and phone whose clocks differ by more than this are asked again after RECHECK_MS: one of them may be
+// about to correct itself (a server just resumed from sleep), and a single bad reading must not stay on screen.
+const CLOCK_DOUBT_MS = 60_000;
+const RECHECK_MS = 5_000;
+
 const HomeScreen = () => {
   const { color } = useTheme();
   const styles = useStyles();
@@ -89,6 +94,17 @@ const HomeScreen = () => {
     const ms = nextTransitionMs(menu, Date.now() + clockAhead);
     if (ms === null) return;
     const timer = setTimeout(loadMenuData, Math.min(ms, 2 ** 31 - 1) + 1000);
+    return () => clearTimeout(timer);
+  }, [menu, clockAhead, loadMenuData]);
+
+  // ...and once more when the clock difference is large and new; a second reading that agrees is believed
+  const believedAhead = useRef(0);
+  useEffect(() => {
+    if (!menu || Math.abs(clockAhead - believedAhead.current) <= CLOCK_DOUBT_MS) return;
+    const timer = setTimeout(() => {
+      believedAhead.current = clockAhead;
+      loadMenuData();
+    }, RECHECK_MS);
     return () => clearTimeout(timer);
   }, [menu, clockAhead, loadMenuData]);
 

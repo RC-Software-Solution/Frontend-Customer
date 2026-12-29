@@ -211,8 +211,8 @@ describe('ordering from a tab', () => {
 
 describe('keeping the screen current', () => {
   it('reloads at the moment an upcoming session opens', async () => {
-    jest.useFakeTimers();
     const now = '2026-10-11T00:00:00.000Z';
+    jest.useFakeTimers({ now: Date.parse(now) });
     const opens = '2026-10-11T00:00:30.000Z'; // 30 s later
     menuSvc.getTodaysMenu.mockResolvedValue(
       menu({ breakfast: session('breakfast', 'upcoming', { opens_at: opens, closes_at: '2026-10-11T04:00:00.000Z' }) }, now),
@@ -261,6 +261,40 @@ describe('a reply held up while the phone slept', () => {
       await jest.advanceTimersByTimeAsync(60 * 60_000 + 1_500);
     });
     expect(await screen.findByText('Closed for today')).toBeTruthy();
+  });
+});
+
+describe('when the server and phone clocks disagree', () => {
+  const HOUR = 60 * 60_000;
+  const start = Date.parse('2026-10-11T03:00:00.000Z'); // 1 h before breakfast closes
+  const at = (offset: number) => async () => menu({ breakfast: session('breakfast', 'open') }, new Date(Date.now() + offset).toISOString());
+  const open = () =>
+    render(
+      <Provider store={store}>
+        <AuthProvider>
+          <HomeScreen />
+        </AuthProvider>
+      </Provider>,
+    );
+  const wait = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+
+  it('asks again, so a server clock that was an hour behind for a moment does not stay on screen', async () => {
+    jest.useFakeTimers({ now: start });
+    menuSvc.getTodaysMenu.mockImplementationOnce(at(-HOUR)).mockImplementation(at(0));
+    await open();
+    expect(await screen.findByText('2 h left')).toBeTruthy();
+    await wait(5_100);
+    expect(screen.getByText('1 h left')).toBeTruthy();
+  });
+
+  it('believes a second reading that agrees: a phone an hour fast is corrected, and not asked about forever', async () => {
+    jest.useFakeTimers({ now: start + HOUR });
+    menuSvc.getTodaysMenu.mockImplementation(at(-HOUR));
+    await open();
+    expect(await screen.findByText('1 h left')).toBeTruthy();
+    await wait(60_200);
+    expect(screen.getByText('59 min left')).toBeTruthy();
+    expect(menuSvc.getTodaysMenu).toHaveBeenCalledTimes(2);
   });
 });
 
